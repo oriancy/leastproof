@@ -1,6 +1,7 @@
 # LeastProof — Organic Launch Pack (0 € · J0 → J+14)
 
 > **Live URL**: https://leastproof.oriancy.com/
+> **GitHub (MIT Core)**: https://github.com/sebastienborne42/leastproof
 > **Products (Polar.sh LIVE — One-Time, 0 Subscriptions)**:
 > - **Solo CLI (`$49`)**: https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ
 > - **Team SOC 2 CC6.1 Pack (`$99`)**: https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs
@@ -24,7 +25,7 @@
 > - **36 deterministic rules (`IAM001–IAM018` + `TF001–TF018`)**: Catches `Action: "*"`, `iam:PassRole` + compute escalation without `iam:PassedToService`, direct IAM self-escalation (`CreatePolicyVersion`, `AttachRolePolicy`, `PutRolePolicy`, `lambda:UpdateFunctionCode`), GitHub Actions OIDC trust policies missing `token.actions.githubusercontent.com:sub`, cross-account `sts:AssumeRole` without `ExternalId`, `0.0.0.0/0` on SSH/RDP/Postgres/MySQL/Redis/MongoDB, public RDS, S3 buckets missing `public_access_block`/SSE/versioning (correlated across files), EC2 IMDSv1, unrotated KMS keys, CloudTrail gaps, and `< TLS 1.2` ALB/CloudFront listeners.
 > - **Actionable output**: Generates a blast-radius summary, least-privilege patch diff, and signed SHA-256 JSON summary for free with zero login/email-gate.
 >
-> For small AWS teams preparing SOC 2 CC6.1 / CIS AWS v5.0 audits who don't want $3k–$18k+/yr CSPM subscriptions, there's also an optional one-time (`$49` Solo / `$99` Team) zero-dependency single-file Node.js CLI (`leastproof-cli`, 68 KB) that scans full repos and exports SARIF 2.1.0, an auditor Markdown dossier, formula-safe CSV, and a `MANIFEST.sha256`.
+> The MIT core engine & CLI are open source on GitHub (`https://github.com/sebastienborne42/leastproof`). For small AWS teams preparing SOC 2 CC6.1 / CIS AWS v5.0 audits who don't want $3k–$18k+/yr CSPM subscriptions, there's also an optional one-time (`$49` Solo / `$99` Team) zero-dependency single-file Node.js CLI (`leastproof-cli`, 68 KB) that scans full repos and exports SARIF 2.1.0, an auditor Markdown dossier, formula-safe CSV, and a `MANIFEST.sha256`.
 >
 > Feedback on false positives, missing Terraform/IAM escalation paths, or HCL edge cases is very welcome.
 
