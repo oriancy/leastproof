@@ -62,5 +62,7 @@ LeastProof is a 100% client-side, zero-telemetry static security auditor and zer
 - Scanner: https://leastproof.oriancy.com/
 - AWS IAM Policy Auditor (IAM001–IAM018): https://leastproof.oriancy.com/aws-iam-policy-auditor.html
 - Terraform Security Scanner (TF001–TF018): https://leastproof.oriancy.com/terraform-security-scanner.html
+- AWS S3 Public Access & Encryption Terraform Checker: https://leastproof.oriancy.com/aws-s3-public-bucket-terraform-checker.html
+- 2026 CIS AWS v5.0 & SOC 2 CC6.1 IAM/Terraform Evidence Checklist: https://leastproof.oriancy.com/cis-aws-v5-soc2-cc61-checklist.html
 - Privacy: https://leastproof.oriancy.com/privacy.html
 - Support & Legal: https://leastproof.oriancy.com/support.html

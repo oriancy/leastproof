@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free AWS S3 Public Access &amp; Encryption Terraform Checker — 0 Upload | LeastProof</title>
+  <meta name="description" content="Audit Terraform (*.tf) AWS S3 buckets locally in your browser for public-read ACLs, missing aws_s3_bucket_public_access_block, unencrypted SSE-KMS/AES256, disabled versioning, and missing aws:SecureTransport TLS conditions. Zero upload.">
+  <link rel="canonical" href="https://leastproof.oriancy.com/aws-s3-public-bucket-terraform-checker.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://leastproof.oriancy.com/aws-s3-public-bucket-terraform-checker.html">
+  <meta property="og:title" content="Free AWS S3 Public Access &amp; Encryption Terraform Checker — 0 Upload | LeastProof">
+  <meta property="og:description" content="Catch public S3 buckets, missing Public Access Block, unencrypted SSE, disabled versioning, and HTTP-allowed bucket policies across multi-file Terraform modules with zero upload.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "LeastProof AWS S3 Public Access & Encryption Terraform Checker",
+      "url": "https://leastproof.oriancy.com/aws-s3-public-bucket-terraform-checker.html",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any (Browser / Node.js >= 20)",
+      "description": "100% client-side, zero-upload Terraform (*.tf) AWS S3 security checker validating Public Access Block (TF006), SSE-KMS/AES256 encryption (TF008), versioning (TF017), Principal '*' policies (IAM005), and aws:SecureTransport TLS enforcement (IAM014).",
+      "offers": [
+        { "@type": "Offer", "name": "Free Browser S3 Checker", "price": "0", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "LeastProof Pro — Solo CLI", "price": "49", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "LeastProof Team — Org SOC 2 Pack", "price": "99", "priceCurrency": "USD" }
+      ],
+      "publisher": {
+        "@type": "Organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does LeastProof detect S3 misconfigurations split across multiple Terraform files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Drop multiple *.tf files at once and LeastProof correlates every aws_s3_bucket resource against aws_s3_bucket_public_access_block, aws_s3_bucket_server_side_encryption_configuration, aws_s3_bucket_versioning, and aws_s3_bucket_policy blocks across the entire module with zero bytes uploaded."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which CIS AWS v5.0 and SOC 2 controls apply to AWS S3 buckets in Terraform?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "CIS AWS Foundations Benchmark v5.0 sections 2.1.1 (TLS / aws:SecureTransport and encryption), 2.1.3 (bucket versioning), and 2.1.4 (Block Public Access) map directly to SOC 2 Trust Services Criteria CC6.1, CC6.6, CC6.7, and A1.2, as well as ISO/IEC 27001:2022 A.5.15, A.8.13, A.8.20, and A.8.24."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my Terraform HCL sent to an API when checking S3 buckets here?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The exact same deterministic engine bundled in leastproof-bundle.js runs locally inside your browser tab with zero network calls during scanning — verifiable in DevTools Network."
+          }
+        }
+      ]
+    }
+  ]
+  </script>
+</head>
+<body data-initial-snippet="snippet-s3-vulnerable">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="LeastProof logo" width="28" height="28">
+        <span>LeastProof</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="/">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules (18)</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules (18)</a>
+        <a href="/aws-s3-public-bucket-terraform-checker.html" aria-current="page">S3 Checker</a>
+        <a href="/cis-aws-v5-soc2-cc61-checklist.html">CIS v5 / SOC 2</a>
+        <a href="/support.html">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="kicker">0-Upload Browser Checker · TF006 · TF008 · TF017 · IAM005 · IAM014</span>
+    <h1>Free AWS S3 Public Access &amp; Encryption Terraform Checker — 0 Upload</h1>
+    <p class="lead">
+      Paste or drop your Terraform (<code>*.tf</code>) S3 modules below to detect public ACLs, missing
+      <code>aws_s3_bucket_public_access_block</code>, unencrypted buckets, disabled versioning, wildcard
+      <code>Principal: "*"</code> bucket policies, and missing <code>aws:SecureTransport</code> TLS guards —
+      100% locally in your browser with zero AWS credentials.
+    </p>
+
+    <div class="trust-bar" role="list">
+      <span class="trust-pill" role="listitem">Cross-File S3 Resource Correlation</span>
+      <span class="trust-pill" role="listitem">0 Bytes Uploaded · Verifiable in DevTools</span>
+      <span class="trust-pill" role="listitem">CIS AWS v5.0 (2.1.1 / 2.1.3 / 2.1.4)</span>
+      <span class="trust-pill" role="listitem">SOC 2 CC6.1 · CC6.6 · CC6.7 · A1.2</span>
+    </div>
+
+    <section class="card" aria-label="Interactive S3 Terraform Security Checker">
+      <div class="scanner-controls">
+        <strong>1. Load an S3 Terraform Sample or Drop Local <code>.tf</code> Files</strong>
+        <div class="btn-row" style="margin:0">
+          <button type="button" class="btn btn-inline" data-snippet="snippet-s3-vulnerable" data-filename="s3-public.tf">Vulnerable Public S3 Stack</button>
+          <button type="button" class="btn btn-inline" data-snippet="snippet-s3-hardened" data-filename="s3-hardened.tf">Hardened CIS v5.0 S3 Stack (0 findings)</button>
+          <button type="button" class="btn btn-inline" data-example="terraform-vulnerable">Full AWS Terraform Sample</button>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <span>Drag &amp; drop one or more local <code>.tf</code> or S3 bucket policy <code>.json</code> files — scanned strictly in browser memory.</span>
+        <label class="btn btn-inline" for="file-picker">Choose Local Files</label>
+        <input id="file-picker" type="file" accept=".tf,.json,.txt" multiple hidden>
+      </div>
+      <div id="loaded-files-note" class="status-note"></div>
+
+      <div class="input-meta">
+        <label for="filename-input">File label:</label>
+        <input id="filename-input" class="text-input" type="text" value="s3-public.tf" aria-label="File name">
+      </div>
+
+      <label for="code-input" style="position:absolute;left:-9999px">Paste AWS S3 Terraform HCL or Bucket Policy JSON</label>
+      <textarea id="code-input" class="code-input" spellcheck="false" placeholder="Paste aws_s3_bucket Terraform (*.tf) or S3 bucket policy JSON here..."></textarea>
+
+      <div class="btn-row">
+        <button id="btn-scan" type="button" class="btn btn-primary">Check S3 Security (0 Upload)</button>
+        <button id="btn-clear" type="button" class="btn">Clear</button>
+      </div>
+    </section>
+
+    <section id="results-section" class="card" hidden aria-live="polite">
+      <h2 style="margin-top:0">2. S3 Posture Results &amp; Remediation Diff</h2>
+      <div id="results-summary" class="summary-grid"></div>
+      <div id="blast-radius" class="trust-bar"></div>
+
+      <div class="btn-row">
+        <button id="btn-download-json" type="button" class="btn btn-green">Download Signed Audit Summary (.json + SHA-256)</button>
+        <button id="btn-copy-diff" type="button" class="btn">Copy Remediation Patch (.diff)</button>
+      </div>
+
+      <h3>Detected S3 &amp; IAM Findings</h3>
+      <div id="findings-list" class="finding-list"></div>
+
+      <h3>Generated Terraform Remediation Diff</h3>
+      <div id="patches-container"></div>
+    </section>
+
+    <h2>AWS S3 Terraform Rules Checked Automatically</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Rule ID</th>
+            <th>Severity</th>
+            <th>S3 Misconfiguration Caught</th>
+            <th>Compliance Mapping</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>TF006</code></td>
+            <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+            <td>Public bucket ACL (<code>public-read</code> / <code>public-read-write</code>) or missing/incomplete <code>aws_s3_bucket_public_access_block</code> (all 4 booleans must be <code>true</code>)</td>
+            <td>SOC 2 CC6.1 / CC6.6 · CIS AWS v5.0 2.1.4 · ISO A.5.15 / A.8.20</td>
+          </tr>
+          <tr>
+            <td><code>IAM005</code></td>
+            <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+            <td>Bucket policy granting <code>Principal: "*"</code> without an <code>aws:PrincipalOrgID</code> or <code>aws:SourceArn</code> condition</td>
+            <td>SOC 2 CC6.1 / CC6.6 · CIS AWS v5.0 1.16 · ISO A.5.15 / A.5.18</td>
+          </tr>
+          <tr>
+            <td><code>TF008</code></td>
+            <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+            <td><code>aws_s3_bucket</code> missing <code>aws_s3_bucket_server_side_encryption_configuration</code> (<code>aws:kms</code> or <code>AES256</code>)</td>
+            <td>SOC 2 CC6.1 / CC6.7 · CIS AWS v5.0 2.1.1 · ISO A.8.24</td>
+          </tr>
+          <tr>
+            <td><code>TF017</code></td>
+            <td><span class="sev-badge sev-MEDIUM">MEDIUM</span></td>
+            <td><code>aws_s3_bucket</code> missing <code>aws_s3_bucket_versioning</code> with <code>status = "Enabled"</code> (ransomware &amp; accidental overwrite recovery)</td>
+            <td>SOC 2 CC6.1 / A1.2 · CIS AWS v5.0 2.1.3 · ISO A.8.13</td>
+          </tr>
+          <tr>
+            <td><code>IAM014</code></td>
+            <td><span class="sev-badge sev-MEDIUM">MEDIUM</span></td>
+            <td>S3 data policy missing <code>aws:SecureTransport: "true"</code> TLS-only enforcement (prevents plaintext HTTP access)</td>
+            <td>SOC 2 CC6.1 / CC6.7 · CIS AWS v5.0 2.1.1 · ISO A.8.24</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Production-Ready CIS AWS v5.0 S3 Terraform Baseline (0 Findings)</h2>
+    <pre class="code-block">resource "aws_kms_key" "s3_cmk" {
+  description         = "S3 customer exports CMK"
+  enable_key_rotation = true
+}
+
+resource "aws_s3_bucket" "customer_exports" {
+  bucket = "acme-customer-exports-prod"
+}
+
+resource "aws_s3_bucket_public_access_block" "customer_exports" {
+  bucket                  = aws_s3_bucket.customer_exports.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "customer_exports" {
+  bucket = aws_s3_bucket.customer_exports.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.s3_cmk.arn
+    }
+  }
+}
+
+resource "aws_s3_bucket_versioning" "customer_exports" {
+  bucket = aws_s3_bucket.customer_exports.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}</pre>
+
+    <div class="card-alt" style="margin-top:24px">
+      <h2 style="margin-top:0">Enforce S3 &amp; IAM Guardrails on Every Terraform PR (Zero Subscription)</h2>
+      <p style="margin:0 0 12px;color:var(--ink-muted)">
+        Run the exact same 36 rules locally or in GitHub Actions with <code>leastproof-cli</code> (single 68 KB Node.js
+        file, 0 npm deps) to export <strong>SARIF 2.1.0</strong> and a SHA-256 sealed <strong>SOC 2 CC6.1</strong> auditor dossier.
+      </p>
+      <div class="btn-row" style="margin:0">
+        <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ" rel="noopener">Get Solo CLI ($49 One-Time)</a>
+        <a class="btn btn-green" href="https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs" rel="noopener">Get Team SOC 2 Pack ($99)</a>
+        <a class="btn" href="/cis-aws-v5-soc2-cc61-checklist.html">Open CIS AWS v5.0 &amp; SOC 2 Checklist</a>
+      </div>
+    </div>
+  </main>
+
+  <template id="snippet-s3-vulnerable" data-filename="s3-public.tf">resource "aws_s3_bucket" "customer_exports" {
+  bucket = "acme-customer-exports-prod"
+  acl    = "public-read"
+}
+
+resource "aws_s3_bucket_policy" "customer_exports" {
+  bucket = aws_s3_bucket.customer_exports.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = "*"
+      Action    = ["s3:GetObject", "s3:PutObject"]
+      Resource  = "arn:aws:s3:::acme-customer-exports-prod/*"
+    }]
+  })
+}</template>
+
+  <template id="snippet-s3-hardened" data-filename="s3-hardened.tf">resource "aws_kms_key" "s3_cmk" {
+  description         = "S3 customer exports CMK"
+  enable_key_rotation = true
+}
+
+resource "aws_s3_bucket" "customer_exports" {
+  bucket = "acme-customer-exports-prod"
+}
+
+resource "aws_s3_bucket_public_access_block" "customer_exports" {
+  bucket                  = aws_s3_bucket.customer_exports.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "customer_exports" {
+  bucket = aws_s3_bucket.customer_exports.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.s3_cmk.arn
+    }
+  }
+}
+
+resource "aws_s3_bucket_versioning" "customer_exports" {
+  bucket = aws_s3_bucket.customer_exports.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}</template>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>LeastProof</strong> by <a href="https://oriancy.com/" rel="noopener">Oriancy</a> ·
+        Sébastien Borne — EI (d/b/a Oriancy) · SIREN 889 882 015 · Saint-Symphorien-d'Ozon, 69360, France
+      </div>
+      <div class="footer-links">
+        <a href="/">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules</a>
+        <a href="/cis-aws-v5-soc2-cc61-checklist.html">CIS v5 / SOC 2</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/support.html">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/leastproof-bundle.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

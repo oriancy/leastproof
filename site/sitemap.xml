@@ -19,6 +19,18 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://leastproof.oriancy.com/aws-s3-public-bucket-terraform-checker.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://leastproof.oriancy.com/cis-aws-v5-soc2-cc61-checklist.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://leastproof.oriancy.com/privacy.html</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>yearly</changefreq>

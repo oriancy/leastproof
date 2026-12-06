@@ -102,12 +102,12 @@
 
     if (report.patches.length === 0) {
       patchesEl.innerHTML = `<p class="status-note">No remediation diff needed — configuration meets all 36 deterministic checks.</p>`;
-      copyDiffBtn.disabled = true;
+      if (copyDiffBtn) copyDiffBtn.disabled = true;
     } else {
       patchesEl.innerHTML = report.patches
         .map((p) => `<pre class="code-block">${escHtml(p.diff)}</pre>`)
         .join("");
-      copyDiffBtn.disabled = false;
+      if (copyDiffBtn) copyDiffBtn.disabled = false;
     }
 
     updateProButtons();
@@ -137,8 +137,25 @@
     runAudit();
   }
 
+  function loadSnippet(snippetId, filenameOverride) {
+    const tpl = document.getElementById(snippetId);
+    if (!tpl) return;
+    loadedMultiFiles = null;
+    if (fileListNote) fileListNote.textContent = "";
+    editor.value = (tpl.content ? tpl.content.textContent : tpl.textContent || "").trim();
+    const fname = filenameOverride || tpl.getAttribute("data-filename") || "policy.tf";
+    if (filenameInput) filenameInput.value = fname;
+    runAudit();
+  }
+
   document.querySelectorAll("[data-example]").forEach((btn) => {
     btn.addEventListener("click", () => loadExample(btn.getAttribute("data-example")));
+  });
+
+  document.querySelectorAll("[data-snippet]").forEach((btn) => {
+    btn.addEventListener("click", () =>
+      loadSnippet(btn.getAttribute("data-snippet"), btn.getAttribute("data-filename")),
+    );
   });
 
   scanBtn.addEventListener("click", runAudit);
@@ -289,6 +306,14 @@
     });
   }
 
-  // Load initial vulnerable Terraform example so first-time visitors see real output immediately with 0 network calls
-  loadExample("terraform-vulnerable");
+  // Load initial example/snippet so first-time visitors see real output immediately with 0 network calls
+  const initialSnippet = document.body && document.body.getAttribute("data-initial-snippet");
+  const defaultExample = document.body && document.body.getAttribute("data-default-example");
+  if (initialSnippet) {
+    loadSnippet(initialSnippet);
+  } else if (editor.value && editor.value.trim()) {
+    runAudit();
+  } else {
+    loadExample(defaultExample || "terraform-vulnerable");
+  }
 })();
