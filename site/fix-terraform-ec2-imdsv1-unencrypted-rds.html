@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Fix Terraform EC2 IMDSv1 &amp; Unencrypted RDS / EBS / KMS | LeastProof</title>
+  <meta name="description" content="Enforce EC2 IMDSv2 (http_tokens = 'required', TF009), RDS KMS encryption (TF007), EBS encryption (TF010), KMS key rotation (TF011), and multi-region CloudTrail (TF012) in Terraform. Free 0-upload browser auditor included.">
+  <link rel="canonical" href="https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html">
+  <meta property="og:title" content="How to Fix Terraform EC2 IMDSv1 &amp; Unencrypted RDS / EBS / KMS">
+  <meta property="og:description" content="Audit Terraform (*.tf) locally for EC2 IMDSv1 SSRF exposure, unencrypted RDS/EBS volumes, missing KMS rotation, and disabled CloudTrail (TF007–TF012) with 0 bytes uploaded.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "How to Fix Terraform EC2 IMDSv1, Unencrypted RDS/EBS, KMS Rotation, and CloudTrail (TF007–TF012)",
+      "description": "Terraform encryption and metadata hardening guide covering TF007 (RDS encryption), TF009 (EC2 IMDSv2 http_tokens = required), TF010 (EBS encryption), TF011 (KMS rotation), and TF012 (CloudTrail) with a 0-upload scanner.",
+      "url": "https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html",
+      "mainEntityOfPage": "https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-06",
+      "proficiencyLevel": "Intermediate",
+      "dependencies": "Terraform HCL, AWS EC2, RDS, KMS, CloudTrail",
+      "author": {
+        "@type": "Organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Oriancy (Sébastien Borne — EI)",
+        "url": "https://oriancy.com/"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why must EC2 instances set http_tokens = \"required\" in Terraform?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "IMDSv1 (http_tokens = \"optional\") answers unauthenticated HTTP GET requests to 169.254.169.254, allowing any SSRF vulnerability in an application or reverse proxy to steal the EC2 instance's IAM role credentials. Setting http_tokens = \"required\" enforces IMDSv2 session tokens (CIS AWS v5.0 5.6)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I enable storage_encrypted = true on an existing unencrypted AWS RDS instance in-place?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No—changing storage_encrypted from false to true forces Terraform to replace the RDS instance. For existing production databases, take a snapshot, copy the snapshot with KMS encryption enabled, restore into a new encrypted instance, and cut over traffic."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do CIS AWS v5.0 and SOC 2 require KMS enable_key_rotation = true and CloudTrail log file validation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "CIS AWS v5.0 3.6 requires annual symmetric KMS key rotation to limit cryptographic blast radius, while CIS 3.1/3.2 and SOC 2 CC7.2 require multi-region CloudTrail with enable_log_file_validation = true so auditors can detect log tampering."
+          }
+        }
+      ]
+    }
+  ]
+  </script>
+</head>
+<body data-initial-snippet="snippet-imdsv1-vuln">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="LeastProof logo" width="28" height="28">
+        <span>LeastProof</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="/">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules (18)</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules (18)</a>
+        <a href="/aws-s3-public-bucket-terraform-checker.html">S3 Checker</a>
+        <a href="/cis-aws-v5-soc2-cc61-checklist.html">CIS v5 / SOC 2</a>
+        <a href="/support.html">Support</a>
+      </nav>
+      <a class="header-pro-cta" href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ" rel="noopener">Pro $49</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="kicker">TF007–TF012 · CIS AWS v5.0 5.6 / 2.3.1 / 3.6 · SOC 2 CC6.7</span>
+    <h1>Fix Terraform EC2 IMDSv1 &amp; Unencrypted RDS, EBS &amp; KMS</h1>
+    <p class="lead">
+      Stop SSRF credential theft with IMDSv2 (<code>http_tokens = "required"</code>, <code>TF009</code>) and close
+      RDS/EBS/KMS encryption and CloudTrail audit gaps (<code>TF007–TF012</code>) directly in your browser—<strong>0 bytes uploaded</strong>.
+    </p>
+
+    <div class="hero-cta-row">
+      <a class="btn btn-primary hero-cta" href="#scanner" data-cta="free-scan">Scan EC2 / RDS TF (0 Upload)</a>
+      <a
+        class="btn btn-green hero-cta"
+        href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ"
+        rel="noopener"
+        data-cta="paid-pro"
+      >
+        Pro CLI Pack $49 &rarr;
+      </a>
+    </div>
+    <p class="hero-polar-note">
+      0 bytes uploaded · 0 AWS keys · One-time local CLI, SARIF 2.1.0 &amp; SOC 2 CC6.1/CC6.7 dossier via Polar.sh.
+    </p>
+
+    <div class="trust-bar" role="list">
+      <span class="trust-pill" role="listitem">TF009 (EC2 IMDSv2 Required)</span>
+      <span class="trust-pill" role="listitem">TF007 / TF010 (RDS &amp; EBS KMS)</span>
+      <span class="trust-pill" role="listitem">TF011 / TF012 (KMS Rotation &amp; CloudTrail)</span>
+      <span class="trust-pill" role="listitem">0 Network Requests During Scan</span>
+    </div>
+
+    <section id="scanner" class="card" aria-label="Interactive EC2 IMDSv1 & RDS Encryption Scanner">
+      <div class="scanner-controls">
+        <strong>1. Load an EC2/RDS Terraform Sample or Drop Local <code>.tf</code> Files</strong>
+        <div class="btn-row" style="margin:0">
+          <button type="button" class="btn btn-inline" data-snippet="snippet-imdsv1-vuln" data-filename="imdsv1-unencrypted-rds.tf">Vulnerable: IMDSv1 + Unencrypted RDS/EBS + No Rotation (TF007–012)</button>
+          <button type="button" class="btn btn-inline" data-snippet="snippet-imdsv1-fixed" data-filename="imdsv2-encrypted-rds.tf">Fixed: IMDSv2 + KMS Encrypted RDS/EBS + CloudTrail (0 findings)</button>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <span>Drag &amp; drop local Terraform <code>.tf</code> files — scanned strictly in browser memory.</span>
+        <label class="btn btn-inline" for="file-picker">Choose Local Files</label>
+        <input id="file-picker" type="file" accept=".tf,.json,.txt" multiple hidden>
+      </div>
+      <div id="loaded-files-note" class="status-note"></div>
+
+      <div class="input-meta">
+        <label for="filename-input">File label:</label>
+        <input id="filename-input" class="text-input" type="text" value="imdsv1-unencrypted-rds.tf" aria-label="File name">
+      </div>
+
+      <label for="code-input" style="position:absolute;left:-9999px">Paste Terraform EC2/RDS/KMS HCL</label>
+      <textarea id="code-input" class="code-input" spellcheck="false" placeholder="Paste aws_instance, aws_db_instance, aws_kms_key Terraform (*.tf) HCL here..."></textarea>
+
+      <div class="btn-row">
+        <button id="btn-scan" type="button" class="btn btn-primary">Audit IMDSv2 &amp; Encryption (0 Upload)</button>
+        <button id="btn-clear" type="button" class="btn">Clear</button>
+      </div>
+    </section>
+
+    <section id="results-section" class="card" hidden aria-live="polite">
+      <h2 style="margin-top:0">2. Compute &amp; Crypto Audit Results</h2>
+      <div id="results-summary" class="summary-grid"></div>
+      <div id="blast-radius" class="trust-bar"></div>
+      <div class="btn-row">
+        <button id="btn-download-json" type="button" class="btn btn-green">Download Signed Audit Summary (.json + SHA-256)</button>
+        <button id="btn-copy-diff" type="button" class="btn">Copy Remediation Patch (.diff)</button>
+      </div>
+      <h3>Detected Encryption &amp; IMDS Findings</h3>
+      <div id="findings-list" class="finding-list"></div>
+      <h3>Generated Terraform Remediation Diff</h3>
+      <div id="patches-container"></div>
+    </section>
+
+    <h2>Vulnerable vs. Hardened EC2, RDS &amp; KMS Terraform (Before &amp; After)</h2>
+    <p>
+      Enforce <code>metadata_options { http_tokens = "required" }</code> on every EC2 instance and launch template to
+      block IMDSv1 SSRF attacks, encrypt RDS and EBS root volumes with a rotating customer-managed KMS key
+      (<code>enable_key_rotation = true</code>), and enable multi-region CloudTrail with log file validation.
+    </p>
+
+    <div class="compare-grid">
+      <div class="compare-card compare-bad">
+        <span class="compare-label">Vulnerable · TF005 · TF007 · TF009 · TF010 · TF011 · TF012</span>
+        <pre class="code-block">resource "aws_instance" "api_worker" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t3.medium"
+
+  root_block_device {
+    volume_size = 50
+    encrypted   = false
+  }
+
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "optional"
+  }
+}
+
+resource "aws_db_instance" "orders" {
+  identifier          = "orders-prod"
+  engine              = "postgres"
+  instance_class      = "db.t4g.medium"
+  storage_encrypted   = false
+  publicly_accessible = true
+}
+
+resource "aws_kms_key" "app_data" {
+  description         = "App data key"
+  enable_key_rotation = false
+}</pre>
+      </div>
+
+      <div class="compare-card compare-good">
+        <span class="compare-label">Hardened · 100/100 (Grade A · 0 Findings)</span>
+        <pre class="code-block">resource "aws_kms_key" "app_data" {
+  description         = "App data CMK with annual rotation"
+  enable_key_rotation = true
+}
+
+resource "aws_instance" "api_worker" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t3.medium"
+
+  root_block_device {
+    volume_size = 50
+    encrypted   = true
+    kms_key_id  = aws_kms_key.app_data.arn
+  }
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+}
+
+resource "aws_db_instance" "orders" {
+  identifier              = "orders-prod"
+  engine                  = "postgres"
+  instance_class          = "db.t4g.medium"
+  storage_encrypted       = true
+  kms_key_id              = aws_kms_key.app_data.arn
+  publicly_accessible     = false
+  deletion_protection     = true
+  backup_retention_period = 14
+}</pre>
+      </div>
+    </div>
+
+    <h2>Compute, Encryption &amp; Audit Rules Covered (TF007–TF012)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Rule</th>
+            <th>Severity</th>
+            <th>Terraform Gap Caught</th>
+            <th>CIS AWS v5.0 / SOC 2 Mapping</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>TF007</code></td>
+            <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+            <td><code>aws_db_instance</code> / <code>aws_rds_cluster</code> missing <code>storage_encrypted = true</code></td>
+            <td>CIS 2.3.1 · SOC 2 CC6.1 / CC6.7 · ISO A.8.24 · PCI 3.5</td>
+          </tr>
+          <tr>
+            <td><code>TF008</code></td>
+            <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+            <td><code>aws_s3_bucket</code> missing SSE-KMS or AES256 encryption config</td>
+            <td>CIS 2.1.1 · SOC 2 CC6.1 / CC6.7 · ISO A.8.24</td>
+          </tr>
+          <tr>
+            <td><code>TF009</code></td>
+            <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+            <td><code>aws_instance</code> or launch template allowing IMDSv1 (<code>http_tokens != "required"</code>)</td>
+            <td>CIS 5.6 · SOC 2 CC6.1 / CC6.6 · ISO A.5.17 / A.8.9</td>
+          </tr>
+          <tr>
+            <td><code>TF010</code></td>
+            <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+            <td><code>aws_ebs_volume</code> or EC2 <code>root_block_device</code> not encrypted</td>
+            <td>CIS 2.2.1 · SOC 2 CC6.1 / CC6.7 · ISO A.8.24</td>
+          </tr>
+          <tr>
+            <td><code>TF011</code></td>
+            <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+            <td><code>aws_kms_key</code> missing <code>enable_key_rotation = true</code></td>
+            <td>CIS 3.6 · SOC 2 CC6.1 / CC6.7 · PCI 3.6</td>
+          </tr>
+          <tr>
+            <td><code>TF012</code></td>
+            <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+            <td><code>aws_cloudtrail</code> single-region or missing <code>enable_log_file_validation = true</code></td>
+            <td>CIS 3.1 / 3.2 · SOC 2 CC6.1 / CC7.2 · ISO A.8.15</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-alt" style="margin-top:24px">
+      <h2 style="margin-top:0">Automate CIS AWS v5.0 &amp; SOC 2 CC6.7 Checks Locally</h2>
+      <p style="margin:0 0 12px;color:var(--ink-muted)">
+        Scan every Terraform repository locally with <code>leastproof-cli</code> and export SARIF 2.1.0 + SHA-256
+        sealed auditor dossiers without paying $3k–$18k/yr for SaaS CSPM tools.
+      </p>
+      <div class="btn-row" style="margin:0">
+        <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ" rel="noopener">Get Solo CLI ($49 One-Time)</a>
+        <a class="btn btn-green" href="https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs" rel="noopener">Get Team SOC 2 Pack ($99)</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <h3>Why must EC2 instances set <code>http_tokens = "required"</code> in Terraform?</h3>
+        <p>
+          IMDSv1 allows unauthenticated HTTP GET requests to <code>169.254.169.254</code>, turning any web app SSRF bug
+          into instant IAM credential theft. Requiring IMDSv2 session tokens blocks SSRF metadata exfiltration.
+        </p>
+      </div>
+      <div class="faq-item">
+        <h3>Can I enable <code>storage_encrypted = true</code> on an existing RDS instance without downtime?</h3>
+        <p>
+          No—enabling encryption on an unencrypted RDS instance forces replacement. Copy a snapshot with KMS encryption
+          enabled, restore to a new encrypted instance, and switch endpoints.
+        </p>
+      </div>
+      <div class="faq-item">
+        <h3>Why do CIS AWS v5.0 and SOC 2 require KMS rotation and CloudTrail validation?</h3>
+        <p>
+          Annual KMS key rotation limits cryptographic exposure, while multi-region CloudTrail with log file validation
+          provides tamper-evident audit trails required by SOC 2 CC7.2.
+        </p>
+      </div>
+    </div>
+
+    <h2>Related AWS IAM &amp; Terraform Remediation Guides</h2>
+    <div class="pricing-grid">
+      <article class="price-card">
+        <div>
+          <h3>Fix <code>0.0.0.0/0</code> SSH &amp; RDS Security Groups</h3>
+          <p class="finding-msg">Close internet-facing SSH, RDP, Postgres, and MySQL ports (<code>TF001–TF004</code>).</p>
+        </div>
+        <a class="btn" href="/fix-terraform-security-group-0000-ssh-rds.html">Read Security Group Guide</a>
+      </article>
+      <article class="price-card">
+        <div>
+          <h3>Fix AWS S3 Public Buckets</h3>
+          <p class="finding-msg">Verify S3 Public Access Block (<code>TF006</code>), SSE-KMS (<code>TF008</code>), and versioning (<code>TF017</code>).</p>
+        </div>
+        <a class="btn" href="/aws-s3-public-bucket-terraform-checker.html">Open S3 Terraform Checker</a>
+      </article>
+      <article class="price-card">
+        <div>
+          <h3>Fix Wildcard <code>*:*</code> IAM Policies</h3>
+          <p class="finding-msg">Refactor full admin wildcards (<code>IAM001</code>, <code>IAM004</code>) into ARN-scoped least privilege.</p>
+        </div>
+        <a class="btn" href="/fix-aws-iam-wildcard-action-resource.html">Read Wildcard IAM Guide</a>
+      </article>
+    </div>
+
+    <section class="quartet-band" aria-label="Oriancy Local Security Quartet">
+      <div class="quartet-head">
+        <h2>Oriancy Local Security Quartet</h2>
+        <span class="quartet-kicker">4 Zero-Upload Scanners · 1 One-Time Bundle</span>
+      </div>
+      <div class="quartet-grid">
+        <a class="quartet-item" href="https://stackguard.oriancy.com/" rel="noopener">
+          <strong>StackGuard</strong>
+          <span>MCP, n8n, Docker Compose, Caddy &amp; Traefik local security scanner (72 rules).</span>
+        </a>
+        <a class="quartet-item" href="https://complyproof.oriancy.com/" rel="noopener">
+          <strong>ComplyProof</strong>
+          <span>EU AI Act, AI-BOM &amp; DORA ICT third-party readiness scanner (0 upload).</span>
+        </a>
+        <a class="quartet-item" href="https://runnerproof.oriancy.com/" rel="noopener">
+          <strong>RunnerProof</strong>
+          <span>GitHub Actions SHA pinning, PR Target RCE &amp; supply-chain IOC scanner (32 rules).</span>
+        </a>
+      </div>
+      <div class="quartet-bundle">
+        <span><strong>DevSecOps Quartet Bundle</strong> — All 4 local CLIs &amp; auditor packs on one-time Polar licenses · <a href="https://oriancy.com/" rel="noopener">oriancy.com</a></span>
+        <div class="quartet-actions">
+          <a class="quartet-cta quartet-cta-primary" href="https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y" rel="noopener">Solo $139 · Save $47</a>
+          <a class="quartet-cta quartet-cta-green" href="https://buy.polar.sh/polar_cl_hnJpkutnVnBghDVEi8mMHl9kWItLkTCf6kN440UiWh1" rel="noopener">Team $249 · Save $147</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <template id="snippet-imdsv1-vuln" data-filename="imdsv1-unencrypted-rds.tf">resource "aws_instance" "api_worker" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t3.medium"
+
+  root_block_device {
+    volume_size = 50
+    encrypted   = false
+  }
+
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "optional"
+  }
+}
+
+resource "aws_db_instance" "orders" {
+  identifier          = "orders-prod"
+  engine              = "postgres"
+  instance_class      = "db.t4g.medium"
+  storage_encrypted   = false
+  publicly_accessible = true
+}
+
+resource "aws_kms_key" "app_data" {
+  description         = "App data key"
+  enable_key_rotation = false
+}
+
+resource "aws_cloudtrail" "audit" {
+  name                       = "prod-trail"
+  s3_bucket_name             = "acme-trail-logs"
+  is_multi_region_trail      = false
+  enable_log_file_validation = false
+}</template>
+
+  <template id="snippet-imdsv1-fixed" data-filename="imdsv2-encrypted-rds.tf">resource "aws_kms_key" "app_data" {
+  description         = "App data CMK with annual rotation"
+  enable_key_rotation = true
+}
+
+resource "aws_instance" "api_worker" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t3.medium"
+
+  root_block_device {
+    volume_size = 50
+    encrypted   = true
+    kms_key_id  = aws_kms_key.app_data.arn
+  }
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+}
+
+resource "aws_db_instance" "orders" {
+  identifier              = "orders-prod"
+  engine                  = "postgres"
+  instance_class          = "db.t4g.medium"
+  storage_encrypted       = true
+  kms_key_id              = aws_kms_key.app_data.arn
+  publicly_accessible     = false
+  deletion_protection     = true
+  backup_retention_period = 14
+}
+
+resource "aws_cloudtrail" "audit" {
+  name                       = "prod-trail"
+  s3_bucket_name             = "acme-trail-logs"
+  is_multi_region_trail      = true
+  enable_log_file_validation = true
+  kms_key_id                 = aws_kms_key.app_data.arn
+}</template>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>LeastProof</strong> by <a href="https://oriancy.com/" rel="noopener">Oriancy</a> ·
+        Sébastien Borne — EI (d/b/a Oriancy) · SIREN 889 882 015 · Saint-Symphorien-d'Ozon, 69360, France
+      </div>
+      <div class="footer-links">
+        <a href="/">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules</a>
+        <a href="/aws-s3-public-bucket-terraform-checker.html">S3 Checker</a>
+        <a href="/cis-aws-v5-soc2-cc61-checklist.html">CIS v5 / SOC 2</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/support.html">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/leastproof-bundle.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

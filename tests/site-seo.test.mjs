@@ -88,4 +88,42 @@ describe("LeastProof Site SEO, Quartet Cross-Sell & IndexNow", () => {
       assert.ok(content.includes("cis-aws-v5-soc2-cc61-checklist.html"));
     }
   });
+
+  it("Wave 4 AWS IAM & Terraform remediation guides exist with TechArticle + FAQPage JSON-LD, embedded scanner, Polar CTAs, Quartet links, and sitemap/llms/index coverage", () => {
+    const SOLO_CTA = "https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ";
+    const TEAM_CTA = "https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs";
+    const guides = [
+      { file: "fix-aws-iam-passrole-privilege-escalation.html", snippet: "snippet-passrole-vuln" },
+      { file: "fix-aws-iam-wildcard-action-resource.html", snippet: "snippet-wildcard-vuln" },
+      { file: "fix-terraform-security-group-0000-ssh-rds.html", snippet: "snippet-sg-vuln" },
+      { file: "fix-terraform-ec2-imdsv1-unencrypted-rds.html", snippet: "snippet-imdsv1-vuln" },
+    ];
+    const indexHtml = fs.readFileSync(path.join(SITE_DIR, "index.html"), "utf8");
+    const sitemap = fs.readFileSync(path.join(SITE_DIR, "sitemap.xml"), "utf8");
+    const llms = fs.readFileSync(path.join(SITE_DIR, "llms.txt"), "utf8");
+
+    for (const g of guides) {
+      const fullPath = path.join(SITE_DIR, g.file);
+      assert.ok(fs.existsSync(fullPath), `Missing site/${g.file}`);
+      const html = fs.readFileSync(fullPath, "utf8");
+      assert.ok(html.includes(`<link rel="canonical" href="https://leastproof.oriancy.com/${g.file}">`), `Canonical mismatch in ${g.file}`);
+      assert.ok(html.includes(`data-initial-snippet="${g.snippet}"`), `Missing initial snippet in ${g.file}`);
+      assert.ok(html.includes('<script src="/leastproof-bundle.js"></script>'), `Missing bundle in ${g.file}`);
+      assert.ok(html.includes('<script src="/app.js"></script>'), `Missing app.js in ${g.file}`);
+      assert.ok(html.includes(SOLO_CTA), `Missing Solo CTA in ${g.file}`);
+      assert.ok(html.includes(TEAM_CTA), `Missing Team CTA in ${g.file}`);
+      assert.ok(html.includes(QUARTET_SOLO), `Missing Quartet Solo CTA in ${g.file}`);
+      assert.ok(html.includes(QUARTET_TEAM), `Missing Quartet Team CTA in ${g.file}`);
+      assert.ok(html.includes('data-cta="free-scan"'), `Missing hero free-scan CTA in ${g.file}`);
+      assert.ok(html.includes('data-cta="paid-pro"'), `Missing hero paid-pro CTA in ${g.file}`);
+
+      const ld = extractJsonLd(html);
+      assert.ok(ld.some((b) => b["@type"] === "TechArticle"), `Missing TechArticle JSON-LD in ${g.file}`);
+      assert.ok(ld.some((b) => b["@type"] === "FAQPage" && Array.isArray(b.mainEntity) && b.mainEntity.length >= 3), `Missing FAQPage JSON-LD in ${g.file}`);
+
+      assert.ok(indexHtml.includes(g.file), `index.html missing link to ${g.file}`);
+      assert.ok(sitemap.includes(`https://leastproof.oriancy.com/${g.file}`), `sitemap.xml missing ${g.file}`);
+      assert.ok(llms.includes(`https://leastproof.oriancy.com/${g.file}`), `llms.txt missing ${g.file}`);
+    }
+  });
 });

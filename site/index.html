@@ -209,6 +209,52 @@
     </section>
 
     <section>
+      <h2>Step-by-Step AWS IAM &amp; Terraform Remediation Guides (0-Upload Scanner)</h2>
+      <div class="pricing-grid">
+        <article class="price-card">
+          <div>
+            <strong>IAM Privilege Escalation (<code>IAM002–009</code>)</strong>
+            <p class="finding-msg">
+              Scope <code>iam:PassRole</code> with <code>iam:PassedToService</code>, remove
+              <code>iam:CreatePolicyVersion</code> and <code>AdministratorAccess</code> attachments.
+            </p>
+          </div>
+          <a class="btn" href="/fix-aws-iam-passrole-privilege-escalation.html">Read PassRole Escalation Guide</a>
+        </article>
+        <article class="price-card">
+          <div>
+            <strong>Wildcard <code>*:*</code> IAM Policies (<code>IAM001</code> / <code>IAM004</code>)</strong>
+            <p class="finding-msg">
+              Refactor <code>Action: "*"</code> on <code>Resource: "*"</code> into ARN-scoped least-privilege JSON
+              policies with TLS enforcement.
+            </p>
+          </div>
+          <a class="btn" href="/fix-aws-iam-wildcard-action-resource.html">Read Wildcard IAM Guide</a>
+        </article>
+        <article class="price-card">
+          <div>
+            <strong>Security Group <code>0.0.0.0/0</code> (<code>TF001–TF004</code>)</strong>
+            <p class="finding-msg">
+              Close internet-exposed SSH (22), RDP (3389), PostgreSQL (5432), MySQL (3306), and all-ports
+              (<code>-1</code>) rules in Terraform.
+            </p>
+          </div>
+          <a class="btn" href="/fix-terraform-security-group-0000-ssh-rds.html">Read Security Group Fix Guide</a>
+        </article>
+        <article class="price-card">
+          <div>
+            <strong>EC2 IMDSv1 &amp; Unencrypted RDS (<code>TF007–TF012</code>)</strong>
+            <p class="finding-msg">
+              Enforce IMDSv2 <code>http_tokens = "required"</code>, RDS/EBS KMS encryption, KMS rotation, and
+              multi-region CloudTrail.
+            </p>
+          </div>
+          <a class="btn" href="/fix-terraform-ec2-imdsv1-unencrypted-rds.html">Read IMDSv2 &amp; KMS Guide</a>
+        </article>
+      </div>
+    </section>
+
+    <section>
       <h2>Honest Comparison: Open-Source CLIs &amp; Enterprise CSPM vs. LeastProof</h2>
       <div class="table-scroll">
         <table>

@@ -31,6 +31,30 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://leastproof.oriancy.com/fix-aws-iam-passrole-privilege-escalation.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://leastproof.oriancy.com/fix-aws-iam-wildcard-action-resource.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://leastproof.oriancy.com/fix-terraform-security-group-0000-ssh-rds.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://leastproof.oriancy.com/privacy.html</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>yearly</changefreq>

@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Fix AWS IAM iam:PassRole &amp; CreatePolicyVersion Privilege Escalation | LeastProof</title>
+  <meta name="description" content="Remediate AWS IAM privilege escalation paths (IAM002, IAM003, IAM004, IAM009): scope iam:PassRole with ARN and iam:PassedToService, remove CreatePolicyVersion and AdministratorAccess. Free 0-upload browser auditor included.">
+  <link rel="canonical" href="https://leastproof.oriancy.com/fix-aws-iam-passrole-privilege-escalation.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://leastproof.oriancy.com/fix-aws-iam-passrole-privilege-escalation.html">
+  <meta property="og:title" content="How to Fix AWS IAM iam:PassRole &amp; CreatePolicyVersion Privilege Escalation">
+  <meta property="og:description" content="Audit AWS IAM JSON and Terraform (*.tf) locally for iam:PassRole escalation, iam:CreatePolicyVersion, iam:* wildcards, and AdministratorAccess with 0 bytes uploaded.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "How to Fix AWS IAM iam:PassRole and CreatePolicyVersion Privilege Escalation",
+      "description": "Technical remediation guide for AWS IAM privilege escalation rules IAM002, IAM003, IAM004, and IAM009 with vulnerable vs. least-privilege Terraform examples and an embedded 0-upload scanner.",
+      "url": "https://leastproof.oriancy.com/fix-aws-iam-passrole-privilege-escalation.html",
+      "mainEntityOfPage": "https://leastproof.oriancy.com/fix-aws-iam-passrole-privilege-escalation.html",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-06",
+      "proficiencyLevel": "Intermediate",
+      "dependencies": "AWS IAM, Terraform HCL",
+      "author": {
+        "@type": "Organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Oriancy (Sébastien Borne — EI)",
+        "url": "https://oriancy.com/"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How can an attacker escalate privileges with unscoped iam:PassRole?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When iam:PassRole is allowed on Resource: \"*\" without an iam:PassedToService condition, a low-privileged principal who can create or update a Lambda function, EC2 instance, or ECS task can pass an existing admin execution role to that compute resource and execute code as account administrator."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is iam:CreatePolicyVersion on Resource: \"*\" a direct privilege escalation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "iam:CreatePolicyVersion with SetAsDefault: true lets an identity overwrite any managed policy attached to itself with Action: \"*\" on Resource: \"*\", granting immediate full administrative control over the AWS account without touching role trust policies."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I safely scope iam:PassRole in Terraform?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Restrict Resource to the exact target execution role ARN (never \"*\"), add a StringEquals Condition for iam:PassedToService (for example \"lambda.amazonaws.com\"), and attach a permissions_boundary to the deploying IAM role."
+          }
+        }
+      ]
+    }
+  ]
+  </script>
+</head>
+<body data-initial-snippet="snippet-passrole-vuln">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="LeastProof logo" width="28" height="28">
+        <span>LeastProof</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="/">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules (18)</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules (18)</a>
+        <a href="/aws-s3-public-bucket-terraform-checker.html">S3 Checker</a>
+        <a href="/cis-aws-v5-soc2-cc61-checklist.html">CIS v5 / SOC 2</a>
+        <a href="/support.html">Support</a>
+      </nav>
+      <a class="header-pro-cta" href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ" rel="noopener">Pro $49</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="kicker">IAM002 · IAM003 · IAM004 · IAM009 · SOC 2 CC6.1 · CIS 1.16</span>
+    <h1>Fix AWS IAM <code>iam:PassRole</code> &amp; <code>CreatePolicyVersion</code> Privilege Escalation</h1>
+    <p class="lead">
+      Eliminate silent AWS admin takeover paths from unscoped <code>iam:PassRole</code> (<code>IAM003</code>),
+      <code>iam:CreatePolicyVersion</code> (<code>IAM004</code>), <code>iam:*</code> wildcards (<code>IAM002</code>),
+      and <code>AdministratorAccess</code> attachments (<code>IAM009</code>)—audited 100% locally with <strong>0 bytes uploaded</strong>.
+    </p>
+
+    <div class="hero-cta-row">
+      <a class="btn btn-primary hero-cta" href="#scanner" data-cta="free-scan">Scan IAM / TF (0 Upload)</a>
+      <a
+        class="btn btn-green hero-cta"
+        href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ"
+        rel="noopener"
+        data-cta="paid-pro"
+      >
+        Pro CLI Pack $49 &rarr;
+      </a>
+    </div>
+    <p class="hero-polar-note">
+      0 bytes uploaded · 0 AWS keys · One-time local CLI, SARIF 2.1.0 &amp; SOC 2 CC6.1 dossier via Polar.sh.
+    </p>
+
+    <div class="trust-bar" role="list">
+      <span class="trust-pill" role="listitem">IAM002 · IAM003 · IAM004 · IAM009</span>
+      <span class="trust-pill" role="listitem">0 Network Requests During Scan</span>
+      <span class="trust-pill" role="listitem">SOC 2 CC6.1 / CC6.3 · CIS AWS v5.0 1.16</span>
+      <span class="trust-pill" role="listitem">Least-Privilege Diff Generator</span>
+    </div>
+
+    <section id="scanner" class="card" aria-label="Interactive IAM Privilege Escalation Scanner">
+      <div class="scanner-controls">
+        <strong>1. Load an IAM Escalation Sample or Drop Local <code>.tf</code> / <code>.json</code> Files</strong>
+        <div class="btn-row" style="margin:0">
+          <button type="button" class="btn btn-inline" data-snippet="snippet-passrole-vuln" data-filename="ci-deployer-escalation.tf">Vulnerable: iam:PassRole + CreatePolicyVersion (IAM002–009)</button>
+          <button type="button" class="btn btn-inline" data-snippet="snippet-passrole-fixed" data-filename="ci-deployer-hardened.tf">Fixed: Scoped PassRole + Boundary + OIDC (0 findings)</button>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <span>Drag &amp; drop local IAM <code>.json</code> or Terraform <code>.tf</code> files — processed strictly in browser memory.</span>
+        <label class="btn btn-inline" for="file-picker">Choose Local Files</label>
+        <input id="file-picker" type="file" accept=".tf,.json,.txt" multiple hidden>
+      </div>
+      <div id="loaded-files-note" class="status-note"></div>
+
+      <div class="input-meta">
+        <label for="filename-input">File label:</label>
+        <input id="filename-input" class="text-input" type="text" value="ci-deployer-escalation.tf" aria-label="File name">
+      </div>
+
+      <label for="code-input" style="position:absolute;left:-9999px">Paste AWS IAM JSON or Terraform HCL</label>
+      <textarea id="code-input" class="code-input" spellcheck="false" placeholder="Paste AWS IAM policy JSON or Terraform (*.tf) HCL here..."></textarea>
+
+      <div class="btn-row">
+        <button id="btn-scan" type="button" class="btn btn-primary">Audit Escalation Paths (0 Upload)</button>
+        <button id="btn-clear" type="button" class="btn">Clear</button>
+      </div>
+    </section>
+
+    <section id="results-section" class="card" hidden aria-live="polite">
+      <h2 style="margin-top:0">2. Escalation Audit Results &amp; Remediation Diff</h2>
+      <div id="results-summary" class="summary-grid"></div>
+      <div id="blast-radius" class="trust-bar"></div>
+      <div class="btn-row">
+        <button id="btn-download-json" type="button" class="btn btn-green">Download Signed Audit Summary (.json + SHA-256)</button>
+        <button id="btn-copy-diff" type="button" class="btn">Copy Remediation Patch (.diff)</button>
+      </div>
+      <h3>Detected IAM Escalation Findings</h3>
+      <div id="findings-list" class="finding-list"></div>
+      <h3>Generated Least-Privilege Remediation Diff</h3>
+      <div id="patches-container"></div>
+    </section>
+
+    <h2>Vulnerable vs. Hardened Terraform IAM Role (Before &amp; After)</h2>
+    <p>
+      CI/CD deploy roles frequently accumulate <code>iam:*</code>, unscoped <code>iam:PassRole</code>,
+      <code>iam:CreatePolicyVersion</code>, or direct <code>AdministratorAccess</code> attachments. Scope
+      <code>iam:PassRole</code> to the exact execution role ARN with <code>iam:PassedToService</code>, attach a
+      <code>permissions_boundary</code>, and enforce exact OIDC repository claims.
+    </p>
+
+    <div class="compare-grid">
+      <div class="compare-card compare-bad">
+        <span class="compare-label">Vulnerable · IAM002 · IAM003 · IAM004 · IAM009</span>
+        <pre class="code-block">resource "aws_iam_role_policy" "ci_escalate" {
+  name = "ci-deployer-inline"
+  role = aws_iam_role.ci_deployer.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = [
+        "iam:*",
+        "iam:PassRole",
+        "iam:CreatePolicyVersion",
+        "lambda:UpdateFunctionCode"
+      ]
+      Resource = "*"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "admin_attach" {
+  role       = aws_iam_role.ci_deployer.name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}</pre>
+      </div>
+
+      <div class="compare-card compare-good">
+        <span class="compare-label">Hardened · 100/100 (Grade A · 0 Findings)</span>
+        <pre class="code-block">resource "aws_iam_role" "ci_deployer" {
+  name                 = "ci-deployer-prod"
+  permissions_boundary = "arn:aws:iam::123456789012:policy/AppBoundary"
+  max_session_duration = 3600
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Federated = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com" }
+      Action    = "sts:AssumeRoleWithWebIdentity"
+      Condition = {
+        StringEquals = {
+          "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+          "token.actions.githubusercontent.com:sub" = "repo:acme/app:ref:refs/heads/main"
+        }
+      }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "ci_scoped_passrole" {
+  name = "ci-deployer-scoped-passrole"
+  role = aws_iam_role.ci_deployer.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["iam:PassRole"]
+      Resource = "arn:aws:iam::123456789012:role/app-lambda-exec"
+      Condition = {
+        StringEquals = {
+          "iam:PassedToService" = "lambda.amazonaws.com"
+        }
+      }
+    }]
+  })
+}</pre>
+      </div>
+    </div>
+
+    <h2>Privilege Escalation Rules Checked Automatically</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Rule</th>
+            <th>Severity</th>
+            <th>Escalation Vector Caught</th>
+            <th>Exact Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>IAM002</code></td>
+            <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+            <td>Dangerous service wildcards (<code>iam:*</code>, <code>sts:*</code>, <code>kms:*</code>, <code>ec2:*</code>, <code>organizations:*</code>) on <code>*</code></td>
+            <td>Replace with explicit minimal actions scoped to target ARNs.</td>
+          </tr>
+          <tr>
+            <td><code>IAM003</code></td>
+            <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+            <td>Unscoped <code>iam:PassRole</code> missing target role ARN or <code>iam:PassedToService</code></td>
+            <td>Pin exact role ARN and add <code>Condition.StringEquals["iam:PassedToService"]</code>.</td>
+          </tr>
+          <tr>
+            <td><code>IAM004</code></td>
+            <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+            <td><code>iam:CreatePolicyVersion</code>, <code>AttachRolePolicy</code>, <code>PutRolePolicy</code>, or <code>lambda:UpdateFunctionCode</code> on <code>*</code></td>
+            <td>Remove direct IAM write actions from workload/CI roles or constrain via permissions boundary.</td>
+          </tr>
+          <tr>
+            <td><code>IAM009</code></td>
+            <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+            <td>Direct attachment of <code>AdministratorAccess</code>, <code>PowerUserAccess</code>, or <code>IAMFullAccess</code></td>
+            <td>Replace managed admin policies with task-specific least-privilege policies.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-alt" style="margin-top:24px">
+      <h2 style="margin-top:0">Block IAM Escalation on Every Terraform PR (Zero Subscription)</h2>
+      <p style="margin:0 0 12px;color:var(--ink-muted)">
+        Scan entire multi-module AWS repositories locally with <code>leastproof-cli</code> (68 KB Node.js binary, 0 npm
+        deps) and export SARIF 2.1.0 + SHA-256 sealed SOC 2 CC6.1 auditor evidence.
+      </p>
+      <div class="btn-row" style="margin:0">
+        <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ" rel="noopener">Get Solo CLI ($49 One-Time)</a>
+        <a class="btn btn-green" href="https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs" rel="noopener">Get Team SOC 2 Pack ($99)</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <h3>How can an attacker escalate privileges with unscoped <code>iam:PassRole</code>?</h3>
+        <p>
+          With <code>iam:PassRole</code> on <code>*</code> plus compute creation permissions (Lambda, EC2, ECS), an
+          attacker attaches an existing admin execution role to a new compute task and executes arbitrary AWS API calls
+          as administrator.
+        </p>
+      </div>
+      <div class="faq-item">
+        <h3>Why is <code>iam:CreatePolicyVersion</code> on <code>*</code> a direct privilege escalation?</h3>
+        <p>
+          Setting a new default version on a policy already attached to the caller grants immediate
+          <code>Action: "*"</code> on <code>Resource: "*"</code> without modifying trust relationships.
+        </p>
+      </div>
+      <div class="faq-item">
+        <h3>How do I safely scope <code>iam:PassRole</code> in Terraform?</h3>
+        <p>
+          List the exact target execution role ARN in <code>Resource</code>, add an <code>iam:PassedToService</code>
+          <code>StringEquals</code> condition, and enforce a <code>permissions_boundary</code> on the role.
+        </p>
+      </div>
+    </div>
+
+    <h2>Related AWS IAM &amp; Terraform Remediation Guides</h2>
+    <div class="pricing-grid">
+      <article class="price-card">
+        <div>
+          <h3>Fix Wildcard <code>Action: "*"</code> / <code>Resource: "*"</code></h3>
+          <p class="finding-msg">Scope full wildcard admin policies (<code>IAM001</code>, <code>IAM004</code>) into least-privilege JSON diffs.</p>
+        </div>
+        <a class="btn" href="/fix-aws-iam-wildcard-action-resource.html">Read Wildcard IAM Guide</a>
+      </article>
+      <article class="price-card">
+        <div>
+          <h3>Fix <code>0.0.0.0/0</code> SSH &amp; RDS Security Groups</h3>
+          <p class="finding-msg">Lock down exposed ports 22, 3389, 5432, and 3306 (<code>TF001–TF004</code>) in Terraform.</p>
+        </div>
+        <a class="btn" href="/fix-terraform-security-group-0000-ssh-rds.html">Read Security Group Guide</a>
+      </article>
+      <article class="price-card">
+        <div>
+          <h3>Fix EC2 IMDSv1 &amp; Unencrypted RDS</h3>
+          <p class="finding-msg">Enforce <code>http_tokens = "required"</code> and KMS encryption (<code>TF007–TF012</code>).</p>
+        </div>
+        <a class="btn" href="/fix-terraform-ec2-imdsv1-unencrypted-rds.html">Read IMDSv2 &amp; KMS Guide</a>
+      </article>
+    </div>
+
+    <section class="quartet-band" aria-label="Oriancy Local Security Quartet">
+      <div class="quartet-head">
+        <h2>Oriancy Local Security Quartet</h2>
+        <span class="quartet-kicker">4 Zero-Upload Scanners · 1 One-Time Bundle</span>
+      </div>
+      <div class="quartet-grid">
+        <a class="quartet-item" href="https://stackguard.oriancy.com/" rel="noopener">
+          <strong>StackGuard</strong>
+          <span>MCP, n8n, Docker Compose, Caddy &amp; Traefik local security scanner (72 rules).</span>
+        </a>
+        <a class="quartet-item" href="https://complyproof.oriancy.com/" rel="noopener">
+          <strong>ComplyProof</strong>
+          <span>EU AI Act, AI-BOM &amp; DORA ICT third-party readiness scanner (0 upload).</span>
+        </a>
+        <a class="quartet-item" href="https://runnerproof.oriancy.com/" rel="noopener">
+          <strong>RunnerProof</strong>
+          <span>GitHub Actions SHA pinning, PR Target RCE &amp; supply-chain IOC scanner (32 rules).</span>
+        </a>
+      </div>
+      <div class="quartet-bundle">
+        <span><strong>DevSecOps Quartet Bundle</strong> — All 4 local CLIs &amp; auditor packs on one-time Polar licenses · <a href="https://oriancy.com/" rel="noopener">oriancy.com</a></span>
+        <div class="quartet-actions">
+          <a class="quartet-cta quartet-cta-primary" href="https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y" rel="noopener">Solo $139 · Save $47</a>
+          <a class="quartet-cta quartet-cta-green" href="https://buy.polar.sh/polar_cl_hnJpkutnVnBghDVEi8mMHl9kWItLkTCf6kN440UiWh1" rel="noopener">Team $249 · Save $147</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <template id="snippet-passrole-vuln" data-filename="ci-deployer-escalation.tf">resource "aws_iam_role_policy" "ci_escalate" {
+  name = "ci-deployer-inline"
+  role = aws_iam_role.ci_deployer.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["iam:*", "iam:PassRole", "iam:CreatePolicyVersion", "lambda:UpdateFunctionCode"]
+        Resource = "*"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "admin_attach" {
+  role       = aws_iam_role.ci_deployer.name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}</template>
+
+  <template id="snippet-passrole-fixed" data-filename="ci-deployer-hardened.tf">resource "aws_iam_role" "ci_deployer" {
+  name                 = "ci-deployer-prod"
+  permissions_boundary = "arn:aws:iam::123456789012:policy/AppBoundary"
+  max_session_duration = 3600
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Federated = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com" }
+      Action    = "sts:AssumeRoleWithWebIdentity"
+      Condition = {
+        StringEquals = {
+          "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+          "token.actions.githubusercontent.com:sub" = "repo:acme/app:ref:refs/heads/main"
+        }
+      }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "ci_scoped_passrole" {
+  name = "ci-deployer-scoped-passrole"
+  role = aws_iam_role.ci_deployer.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["iam:PassRole"]
+      Resource = "arn:aws:iam::123456789012:role/app-lambda-exec"
+      Condition = {
+        StringEquals = {
+          "iam:PassedToService" = "lambda.amazonaws.com"
+        }
+      }
+    }]
+  })
+}</template>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>LeastProof</strong> by <a href="https://oriancy.com/" rel="noopener">Oriancy</a> ·
+        Sébastien Borne — EI (d/b/a Oriancy) · SIREN 889 882 015 · Saint-Symphorien-d'Ozon, 69360, France
+      </div>
+      <div class="footer-links">
+        <a href="/">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules</a>
+        <a href="/aws-s3-public-bucket-terraform-checker.html">S3 Checker</a>
+        <a href="/cis-aws-v5-soc2-cc61-checklist.html">CIS v5 / SOC 2</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/support.html">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/leastproof-bundle.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

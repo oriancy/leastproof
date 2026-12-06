@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Fix Terraform Security Group 0.0.0.0/0 SSH, RDP &amp; RDS Ports | LeastProof</title>
+  <meta name="description" content="Fix open 0.0.0.0/0 and ::/0 AWS Security Group rules for SSH (22), RDP (3389), PostgreSQL (5432), MySQL (3306), and all-ports (-1) in Terraform (TF001–TF004). Free 0-upload browser auditor included.">
+  <link rel="canonical" href="https://leastproof.oriancy.com/fix-terraform-security-group-0000-ssh-rds.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://leastproof.oriancy.com/fix-terraform-security-group-0000-ssh-rds.html">
+  <meta property="og:title" content="How to Fix Terraform Security Group 0.0.0.0/0 SSH, RDP &amp; RDS Ports">
+  <meta property="og:description" content="Audit Terraform (*.tf) AWS Security Groups locally for 0.0.0.0/0 SSH/RDP/Postgres/MySQL/all-traffic ingress (TF002–TF004) and generate hardened security_groups diffs with 0 bytes uploaded.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "How to Fix Terraform AWS Security Group 0.0.0.0/0 Ingress on SSH, RDP, Postgres, and MySQL",
+      "description": "Terraform network hardening guide covering TF001–TF004 (hardcoded secrets, 0.0.0.0/0 SSH/RDP, exposed database ports 5432/3306/6379, and protocol -1 all-ports) with CIS AWS v5.0 5.2/5.3 fixes and a 0-upload scanner.",
+      "url": "https://leastproof.oriancy.com/fix-terraform-security-group-0000-ssh-rds.html",
+      "mainEntityOfPage": "https://leastproof.oriancy.com/fix-terraform-security-group-0000-ssh-rds.html",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-06",
+      "proficiencyLevel": "Intermediate",
+      "dependencies": "Terraform HCL, AWS VPC Security Groups",
+      "author": {
+        "@type": "Organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Oriancy (Sébastien Borne — EI)",
+        "url": "https://oriancy.com/"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How should I allow an app tier to connect to RDS PostgreSQL or MySQL in Terraform without 0.0.0.0/0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Replace cidr_blocks = [\"0.0.0.0/0\"] on port 5432 or 3306 with security_groups = [aws_security_group.app_tier.id] (or an aws_vpc_security_group_ingress_rule referencing referenced_security_group_id) and keep RDS in private subnets with publicly_accessible = false."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the safest alternative to exposing SSH (22) or RDP (3389) to 0.0.0.0/0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Eliminate public SSH/RDP ingress entirely by using AWS Systems Manager Session Manager (SSM) or EC2 Instance Connect Endpoint. If SSH is strictly required, restrict cidr_blocks to a narrow corporate VPN or bastion /24–/32 CIDR."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which CIS AWS v5.0 and SOC 2 controls flag open 0.0.0.0/0 Security Groups?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "CIS AWS Foundations Benchmark v5.0 controls 5.2 (no 0.0.0.0/0 on port 22/3389) and 5.3 (no ::/0 on remote administration ports), SOC 2 CC6.1 and CC6.6 (logical boundary protection), ISO 27001 A.8.20–A.8.22, and PCI-DSS Requirements 1.2 and 1.3."
+          }
+        }
+      ]
+    }
+  ]
+  </script>
+</head>
+<body data-initial-snippet="snippet-sg-vuln">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="LeastProof logo" width="28" height="28">
+        <span>LeastProof</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="/">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules (18)</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules (18)</a>
+        <a href="/aws-s3-public-bucket-terraform-checker.html">S3 Checker</a>
+        <a href="/cis-aws-v5-soc2-cc61-checklist.html">CIS v5 / SOC 2</a>
+        <a href="/support.html">Support</a>
+      </nav>
+      <a class="header-pro-cta" href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ" rel="noopener">Pro $49</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="kicker">TF001–TF004 · CIS AWS v5.0 5.2 / 5.3 · SOC 2 CC6.6 · PCI 1.2</span>
+    <h1>Fix Terraform Security Group <code>0.0.0.0/0</code> SSH, RDP &amp; RDS Exposure</h1>
+    <p class="lead">
+      Close internet-facing SSH (22), RDP (3389), PostgreSQL (5432), MySQL (3306), Redis (6379), and
+      all-protocol (<code>-1</code>) ingress rules (<code>TF002–TF004</code>) plus hardcoded Terraform credentials
+      (<code>TF001</code>) in seconds—<strong>0 bytes uploaded</strong>.
+    </p>
+
+    <div class="hero-cta-row">
+      <a class="btn btn-primary hero-cta" href="#scanner" data-cta="free-scan">Scan Terraform SG (0 Upload)</a>
+      <a
+        class="btn btn-green hero-cta"
+        href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ"
+        rel="noopener"
+        data-cta="paid-pro"
+      >
+        Pro CLI Pack $49 &rarr;
+      </a>
+    </div>
+    <p class="hero-polar-note">
+      0 bytes uploaded · 0 AWS keys · One-time local CLI, SARIF 2.1.0 &amp; SOC 2 CC6.1/CC6.6 pack via Polar.sh.
+    </p>
+
+    <div class="trust-bar" role="list">
+      <span class="trust-pill" role="listitem">TF002 (SSH 22 / RDP 3389)</span>
+      <span class="trust-pill" role="listitem">TF003 (Postgres 5432 / MySQL 3306)</span>
+      <span class="trust-pill" role="listitem">TF004 (All Ports -1 from 0.0.0.0/0)</span>
+      <span class="trust-pill" role="listitem">0 Network Requests During Scan</span>
+    </div>
+
+    <section id="scanner" class="card" aria-label="Interactive Terraform Security Group Scanner">
+      <div class="scanner-controls">
+        <strong>1. Load a Security Group Sample or Drop Local <code>.tf</code> Files</strong>
+        <div class="btn-row" style="margin:0">
+          <button type="button" class="btn btn-inline" data-snippet="snippet-sg-vuln" data-filename="exposed-sg-rds.tf">Vulnerable: 0.0.0.0/0 SSH + Postgres + All Ports (TF002–004)</button>
+          <button type="button" class="btn btn-inline" data-snippet="snippet-sg-fixed" data-filename="hardened-sg-rds.tf">Fixed: App-Tier SG Reference + VPN CIDR (0 findings)</button>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <span>Drag &amp; drop local Terraform <code>.tf</code> network files — scanned strictly in browser memory.</span>
+        <label class="btn btn-inline" for="file-picker">Choose Local Files</label>
+        <input id="file-picker" type="file" accept=".tf,.json,.txt" multiple hidden>
+      </div>
+      <div id="loaded-files-note" class="status-note"></div>
+
+      <div class="input-meta">
+        <label for="filename-input">File label:</label>
+        <input id="filename-input" class="text-input" type="text" value="exposed-sg-rds.tf" aria-label="File name">
+      </div>
+
+      <label for="code-input" style="position:absolute;left:-9999px">Paste Terraform Security Group HCL</label>
+      <textarea id="code-input" class="code-input" spellcheck="false" placeholder="Paste aws_security_group Terraform (*.tf) HCL here..."></textarea>
+
+      <div class="btn-row">
+        <button id="btn-scan" type="button" class="btn btn-primary">Audit Security Groups (0 Upload)</button>
+        <button id="btn-clear" type="button" class="btn">Clear</button>
+      </div>
+    </section>
+
+    <section id="results-section" class="card" hidden aria-live="polite">
+      <h2 style="margin-top:0">2. Security Group Audit Results &amp; Diff</h2>
+      <div id="results-summary" class="summary-grid"></div>
+      <div id="blast-radius" class="trust-bar"></div>
+      <div class="btn-row">
+        <button id="btn-download-json" type="button" class="btn btn-green">Download Signed Audit Summary (.json + SHA-256)</button>
+        <button id="btn-copy-diff" type="button" class="btn">Copy Remediation Patch (.diff)</button>
+      </div>
+      <h3>Detected Network Findings</h3>
+      <div id="findings-list" class="finding-list"></div>
+      <h3>Generated Terraform Remediation Diff</h3>
+      <div id="patches-container"></div>
+    </section>
+
+    <h2>Exposed vs. Hardened Terraform Security Groups (Before &amp; After)</h2>
+    <p>
+      Never expose database ports (<code>5432</code>, <code>3306</code>, <code>6379</code>, <code>27017</code>) or
+      management ports (<code>22</code>, <code>3389</code>) to <code>0.0.0.0/0</code> or <code>::/0</code>. Reference
+      upstream security group IDs for app-to-DB traffic and restrict SSH to private VPN CIDRs or AWS SSM Session Manager.
+    </p>
+
+    <div class="compare-grid">
+      <div class="compare-card compare-bad">
+        <span class="compare-label">Vulnerable · TF002 · TF003 · TF004 · CIS 5.2 Fail</span>
+        <pre class="code-block">resource "aws_security_group" "web_and_db" {
+  name        = "prod-exposed-sg"
+  description = "Overly open ingress"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}</pre>
+      </div>
+
+      <div class="compare-card compare-good">
+        <span class="compare-label">Hardened · 100/100 (Grade A · 0 Findings)</span>
+        <pre class="code-block">resource "aws_security_group" "rds_private" {
+  name        = "prod-rds-private-sg"
+  description = "Allow Postgres strictly from app tier security group"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port       = 5432
+    to_port         = 5432
+    protocol        = "tcp"
+    security_groups = [aws_security_group.app_tier.id]
+  }
+}
+
+resource "aws_security_group" "bastion_vpn" {
+  name        = "prod-ssh-vpn-only"
+  description = "Allow SSH strictly from corporate VPN CIDR"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["10.20.0.0/24"]
+  }
+}</pre>
+      </div>
+    </div>
+
+    <h2>Terraform Perimeter &amp; Credential Rules Checked (TF001–TF004)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Rule</th>
+            <th>Severity</th>
+            <th>Terraform Misconfiguration</th>
+            <th>Verified Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>TF001</code></td>
+            <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+            <td>Hardcoded AWS access key (<code>AKIA...</code>) or plaintext DB password in <code>*.tf</code></td>
+            <td>Use OIDC roles + AWS Secrets Manager / SSM Parameter Store data sources.</td>
+          </tr>
+          <tr>
+            <td><code>TF002</code></td>
+            <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+            <td>Security Group exposes SSH (<code>22</code>) or RDP (<code>3389</code>) to <code>0.0.0.0/0</code> or <code>::/0</code></td>
+            <td>Switch to AWS SSM Session Manager or narrow corporate VPN CIDR.</td>
+          </tr>
+          <tr>
+            <td><code>TF003</code></td>
+            <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+            <td>Security Group exposes PostgreSQL (<code>5432</code>), MySQL (<code>3306</code>), Redis (<code>6379</code>), Mongo (<code>27017</code>), or ES (<code>9200</code>) to internet</td>
+            <td>Restrict ingress to <code>security_groups = [aws_security_group.app_tier.id]</code> in private subnets.</td>
+          </tr>
+          <tr>
+            <td><code>TF004</code></td>
+            <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+            <td>Security Group allows all ports/protocols (<code>-1</code> or <code>0..0</code>) from <code>0.0.0.0/0</code> or <code>::/0</code></td>
+            <td>Allow only explicit application ports (e.g., 443 on ALB) with least-privilege sources.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-alt" style="margin-top:24px">
+      <h2 style="margin-top:0">Gate Every Terraform VPC &amp; RDS Pull Request Locally</h2>
+      <p style="margin:0 0 12px;color:var(--ink-muted)">
+        Run <code>leastproof-cli</code> in CI/CD with zero Python dependencies and get SARIF 2.1.0 annotations plus
+        hardened S3/RDS/VPC CIS v5.0 Terraform templates in the Team Pack.
+      </p>
+      <div class="btn-row" style="margin:0">
+        <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ" rel="noopener">Get Solo CLI ($49 One-Time)</a>
+        <a class="btn btn-green" href="https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs" rel="noopener">Get Team SOC 2 Pack ($99)</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <h3>How do I allow an app tier to reach RDS Postgres/MySQL without <code>0.0.0.0/0</code>?</h3>
+        <p>
+          Reference the application tier's security group ID via <code>security_groups = [aws_security_group.app_tier.id]</code>
+          on port 5432/3306 and deploy RDS in private subnets with <code>publicly_accessible = false</code>.
+        </p>
+      </div>
+      <div class="faq-item">
+        <h3>What is the safest replacement for open SSH (22) or RDP (3389)?</h3>
+        <p>
+          Remove inbound port 22/3389 rules entirely and connect via AWS Systems Manager Session Manager or EC2 Instance
+          Connect Endpoint; if SSH is mandatory, lock <code>cidr_blocks</code> to a private VPN CIDR.
+        </p>
+      </div>
+      <div class="faq-item">
+        <h3>Which compliance frameworks fail open <code>0.0.0.0/0</code> Security Groups?</h3>
+        <p>
+          CIS AWS v5.0 5.2 and 5.3, SOC 2 CC6.1 and CC6.6, ISO/IEC 27001:2022 A.8.20–A.8.22, and PCI-DSS Requirements
+          1.2 and 1.3.
+        </p>
+      </div>
+    </div>
+
+    <h2>Related AWS IAM &amp; Terraform Remediation Guides</h2>
+    <div class="pricing-grid">
+      <article class="price-card">
+        <div>
+          <h3>Fix EC2 IMDSv1 &amp; Unencrypted RDS</h3>
+          <p class="finding-msg">Enforce IMDSv2 <code>http_tokens = "required"</code>, RDS/EBS KMS encryption, and CloudTrail (<code>TF007–TF012</code>).</p>
+        </div>
+        <a class="btn" href="/fix-terraform-ec2-imdsv1-unencrypted-rds.html">Read IMDSv2 &amp; KMS Guide</a>
+      </article>
+      <article class="price-card">
+        <div>
+          <h3>Fix AWS S3 Public Buckets</h3>
+          <p class="finding-msg">Check S3 Public Access Block (<code>TF006</code>), SSE-KMS (<code>TF008</code>), and versioning (<code>TF017</code>).</p>
+        </div>
+        <a class="btn" href="/aws-s3-public-bucket-terraform-checker.html">Open S3 Terraform Checker</a>
+      </article>
+      <article class="price-card">
+        <div>
+          <h3>Fix <code>iam:PassRole</code> Escalation</h3>
+          <p class="finding-msg">Scope <code>iam:PassRole</code> and remove <code>CreatePolicyVersion</code> wildcards (<code>IAM002–009</code>).</p>
+        </div>
+        <a class="btn" href="/fix-aws-iam-passrole-privilege-escalation.html">Read PassRole Escalation Guide</a>
+      </article>
+    </div>
+
+    <section class="quartet-band" aria-label="Oriancy Local Security Quartet">
+      <div class="quartet-head">
+        <h2>Oriancy Local Security Quartet</h2>
+        <span class="quartet-kicker">4 Zero-Upload Scanners · 1 One-Time Bundle</span>
+      </div>
+      <div class="quartet-grid">
+        <a class="quartet-item" href="https://stackguard.oriancy.com/" rel="noopener">
+          <strong>StackGuard</strong>
+          <span>MCP, n8n, Docker Compose, Caddy &amp; Traefik local security scanner (72 rules).</span>
+        </a>
+        <a class="quartet-item" href="https://complyproof.oriancy.com/" rel="noopener">
+          <strong>ComplyProof</strong>
+          <span>EU AI Act, AI-BOM &amp; DORA ICT third-party readiness scanner (0 upload).</span>
+        </a>
+        <a class="quartet-item" href="https://runnerproof.oriancy.com/" rel="noopener">
+          <strong>RunnerProof</strong>
+          <span>GitHub Actions SHA pinning, PR Target RCE &amp; supply-chain IOC scanner (32 rules).</span>
+        </a>
+      </div>
+      <div class="quartet-bundle">
+        <span><strong>DevSecOps Quartet Bundle</strong> — All 4 local CLIs &amp; auditor packs on one-time Polar licenses · <a href="https://oriancy.com/" rel="noopener">oriancy.com</a></span>
+        <div class="quartet-actions">
+          <a class="quartet-cta quartet-cta-primary" href="https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y" rel="noopener">Solo $139 · Save $47</a>
+          <a class="quartet-cta quartet-cta-green" href="https://buy.polar.sh/polar_cl_hnJpkutnVnBghDVEi8mMHl9kWItLkTCf6kN440UiWh1" rel="noopener">Team $249 · Save $147</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <template id="snippet-sg-vuln" data-filename="exposed-sg-rds.tf">resource "aws_security_group" "web_and_db" {
+  name        = "prod-exposed-sg"
+  description = "Overly open ingress"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}</template>
+
+  <template id="snippet-sg-fixed" data-filename="hardened-sg-rds.tf">resource "aws_security_group" "rds_private" {
+  name        = "prod-rds-private-sg"
+  description = "Allow Postgres strictly from app tier security group"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port       = 5432
+    to_port         = 5432
+    protocol        = "tcp"
+    security_groups = [aws_security_group.app_tier.id]
+  }
+}
+
+resource "aws_security_group" "bastion_vpn" {
+  name        = "prod-ssh-vpn-only"
+  description = "Allow SSH strictly from corporate VPN CIDR"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["10.20.0.0/24"]
+  }
+}</template>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>LeastProof</strong> by <a href="https://oriancy.com/" rel="noopener">Oriancy</a> ·
+        Sébastien Borne — EI (d/b/a Oriancy) · SIREN 889 882 015 · Saint-Symphorien-d'Ozon, 69360, France
+      </div>
+      <div class="footer-links">
+        <a href="/">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules</a>
+        <a href="/aws-s3-public-bucket-terraform-checker.html">S3 Checker</a>
+        <a href="/cis-aws-v5-soc2-cc61-checklist.html">CIS v5 / SOC 2</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/support.html">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/leastproof-bundle.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
