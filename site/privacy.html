@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — LeastProof (Zero-Upload, Zero-Telemetry) | Oriancy</title>
+  <meta name="description" content="LeastProof privacy policy: 100% client-side execution, zero uploads of IAM policies or Terraform code, zero cookies, zero tracking scripts.">
+  <link rel="canonical" href="https://leastproof.oriancy.com/privacy.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="LeastProof logo" width="28" height="28">
+        <span>LeastProof</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="/">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules (18)</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules (18)</a>
+        <a href="/privacy.html" aria-current="page">Privacy</a>
+        <a href="/support.html">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="kicker">Privacy &amp; Data Minimization</span>
+    <h1>Privacy Policy</h1>
+    <p class="lead">Last updated: December 6, 2026.</p>
+
+    <section class="card">
+      <h2>1. Zero-Upload Architecture</h2>
+      <p>
+        All AWS IAM JSON policy and Terraform (<code>*.tf</code>) analysis in LeastProof executes exclusively
+        inside your local browser memory or locally via <code>leastproof-cli</code>. Your source files, ARNs,
+        account IDs, findings, and remediation diffs are <strong>never transmitted</strong> to Oriancy servers or any third party.
+        You can verify this directly in your browser's DevTools Network tab (<code>0</code> requests during scans).
+      </p>
+
+      <h2>2. Cookies &amp; Telemetry</h2>
+      <p>
+        LeastProof sets <strong>zero cookies</strong>, stores zero ad trackers, and runs zero third-party analytics
+        scripts inside the scanner. Content Security Policy (<code>connect-src https://api.polar.sh</code>) restricts
+        browser network access strictly to optional license verification.
+      </p>
+
+      <h2>3. Payments &amp; License Validation (Polar.sh)</h2>
+      <p>
+        One-time purchases for <strong>LeastProof Solo ($49)</strong> and <strong>LeastProof Team ($99)</strong> are
+        processed by <strong>Polar.sh</strong> as Merchant of Record (handling VAT/sales tax and invoicing).
+        If you explicitly enter an <code>LSTP-*</code> license key to unlock Pro exports or activate
+        <code>leastproof-cli</code>, only the license key and organization ID are sent directly to
+        <code>https://api.polar.sh/v1/customer-portal/license-keys/</code>.
+      </p>
+
+      <h2>4. Data Controller &amp; Contact</h2>
+      <p>
+        <strong>Sébastien Borne — EI (d/b/a Oriancy)</strong><br>
+        SIREN 889 882 015 · Saint-Symphorien-d'Ozon, 69360, France<br>
+        Email: <a href="mailto:support@oriancy.com">support@oriancy.com</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>LeastProof</strong> by <a href="https://oriancy.com/" rel="noopener">Oriancy</a> ·
+        Sébastien Borne — EI (d/b/a Oriancy) · SIREN 889 882 015 · Saint-Symphorien-d'Ozon, 69360, France
+      </div>
+      <div class="footer-links">
+        <a href="/">Scanner</a>
+        <a href="/support.html">Support</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS IAM Policy Auditor — 18 Least-Privilege &amp; Escalation Rules (IAM001–IAM018) | LeastProof</title>
+  <meta name="description" content="Complete reference of all 18 deterministic AWS IAM policy & trust boundary rules (IAM001-IAM018) in LeastProof: Action *, iam:PassRole escalation, unscoped GitHub OIDC sub, kms:Decrypt, and SOC 2 CC6.1 / CIS AWS v5.0 mapping.">
+  <link rel="canonical" href="https://leastproof.oriancy.com/aws-iam-policy-auditor.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "LeastProof AWS IAM Policy Auditor",
+      "url": "https://leastproof.oriancy.com/aws-iam-policy-auditor.html",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any (Browser / Node.js >= 20)",
+      "description": "Zero-upload AWS IAM JSON and Terraform IAM policy auditor covering 18 deterministic rules (IAM001-IAM018) for privilege escalation, trust policies, and SOC 2 CC6.1 compliance."
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does LeastProof require AWS credentials or upload my IAM policies?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. LeastProof runs 100% locally in your browser or via a zero-dependency Node.js CLI. Zero AWS keys are required and zero bytes are uploaded during scans."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which AWS IAM privilege-escalation paths does LeastProof catch?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "LeastProof detects full wildcards (IAM001), dangerous service wildcards (IAM002), unscoped iam:PassRole paired with Lambda/EC2/ECS/Glue (IAM003), direct IAM/Lambda mutation actions like iam:CreatePolicyVersion and iam:AttachRolePolicy (IAM004), public Principal '*' trust policies (IAM005), and unscoped GitHub Actions OIDC trust policies missing token.actions.githubusercontent.com:sub (IAM006)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can LeastProof audit IAM policies embedded inside Terraform (*.tf) files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. LeastProof parses standalone IAM JSON files as well as Terraform aws_iam_policy, aws_iam_role, jsonencode(), heredocs, and data aws_iam_policy_document blocks."
+          }
+        }
+      ]
+    }
+  ]
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="LeastProof logo" width="28" height="28">
+        <span>LeastProof</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="/">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html" aria-current="page">IAM Rules (18)</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules (18)</a>
+        <a href="/#pricing">CLI &amp; Pricing</a>
+        <a href="/support.html">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="kicker">AWS IAM Security Reference · IAM001–IAM018</span>
+    <h1>AWS IAM Policy Auditor: 18 Deterministic Least-Privilege &amp; Escalation Rules</h1>
+    <p class="lead">
+      Every rule below runs offline in your browser and inside <code>leastproof-cli</code> against standalone
+      <code>iam-policy.json</code>, Trust Policies, S3 bucket policies, and embedded Terraform
+      <code>jsonencode()</code> / <code>aws_iam_policy_document</code> blocks.
+    </p>
+
+    <div class="btn-row">
+      <a class="btn btn-primary" href="/">Open Free 0-Upload IAM Auditor</a>
+      <a class="btn" href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ" rel="noopener">Get Solo CLI ($49 One-Time)</a>
+      <a class="btn btn-green" href="https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs" rel="noopener">Get Team SOC 2 Pack ($99)</a>
+    </div>
+
+    <h2>Complete AWS IAM Rule Catalog (IAM001–IAM018)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Rule ID</th>
+            <th>Severity</th>
+            <th>Check Description</th>
+            <th>Compliance Mapping</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>IAM001</code></td><td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td><td>Full administrative wildcard (<code>Action: "*"</code> on <code>Resource: "*"</code>)</td><td>SOC 2 CC6.1/CC6.3 · CIS 1.16 · ISO A.5.15/A.8.2</td></tr>
+          <tr><td><code>IAM002</code></td><td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td><td>Dangerous service wildcard (<code>iam:*</code>, <code>sts:*</code>, <code>kms:*</code>, <code>s3:*</code>, <code>ec2:*</code>, <code>organizations:*</code>) on <code>*</code></td><td>SOC 2 CC6.1/CC6.3 · CIS 1.16 · ISO A.5.15/A.8.2</td></tr>
+          <tr><td><code>IAM003</code></td><td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td><td>Unscoped <code>iam:PassRole</code> privilege escalation path (wildcard ARN or paired with compute without <code>iam:PassedToService</code>)</td><td>SOC 2 CC6.1/CC6.3 · CIS 1.16 · ISO A.5.15/A.8.2</td></tr>
+          <tr><td><code>IAM004</code></td><td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td><td>Direct IAM/Lambda privilege-escalation actions (<code>iam:CreatePolicyVersion</code>, <code>iam:AttachRolePolicy</code>, <code>iam:PutRolePolicy</code>, <code>lambda:UpdateFunctionCode</code>) on wildcard resource</td><td>SOC 2 CC6.1/CC6.3 · CIS 1.16 · ISO A.5.15/A.8.2</td></tr>
+          <tr><td><code>IAM005</code></td><td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td><td>Public trust policy <code>Principal: "*"</code> without <code>aws:PrincipalOrgID</code> or <code>aws:SourceArn</code> guard</td><td>SOC 2 CC6.1/CC6.6 · CIS 1.16 · ISO A.5.15/A.5.18</td></tr>
+          <tr><td><code>IAM006</code></td><td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td><td>GitHub Actions OIDC trust policy missing strict <code>token.actions.githubusercontent.com:sub</code> constraint (or wildcard <code>repo:*</code>)</td><td>SOC 2 CC6.1/CC6.6 · CIS 1.16 · ISO A.5.15/A.5.17</td></tr>
+          <tr><td><code>IAM007</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>Cross-account <code>sts:AssumeRole</code> without <code>sts:ExternalId</code>, MFA, or Condition guard</td><td>SOC 2 CC6.1/CC6.6 · CIS 1.16 · ISO A.5.15/A.5.18</td></tr>
+          <tr><td><code>IAM008</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>Permissive <code>NotAction</code> or <code>NotResource</code> combined with <code>Effect: Allow</code></td><td>SOC 2 CC6.1/CC6.3 · CIS 1.16 · ISO A.5.15</td></tr>
+          <tr><td><code>IAM009</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>Direct attachment of <code>AdministratorAccess</code>, <code>PowerUserAccess</code>, or <code>IAMFullAccess</code></td><td>SOC 2 CC6.1/CC6.3 · CIS 1.16 · ISO A.5.15/A.8.2</td></tr>
+          <tr><td><code>IAM010</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>IAM policy attached directly to <code>aws_iam_user</code> instead of role or group</td><td>SOC 2 CC6.1/CC6.2 · CIS 1.15 · ISO A.5.15/A.5.18</td></tr>
+          <tr><td><code>IAM011</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>Long-lived static IAM access key (<code>aws_iam_access_key</code>) provisioned in Terraform</td><td>SOC 2 CC6.1/CC6.7 · CIS 1.12/1.14 · ISO A.5.17</td></tr>
+          <tr><td><code>IAM012</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>Unscoped secrets or KMS decryption (<code>kms:Decrypt</code>, <code>secretsmanager:GetSecretValue</code>, <code>ssm:GetParameter*</code>) on <code>*</code></td><td>SOC 2 CC6.1/CC6.7 · CIS 1.16 · ISO A.5.15/A.8.24</td></tr>
+          <tr><td><code>IAM013</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>Unrestricted destructive actions (<code>ec2:Delete*</code>, <code>rds:Delete*</code>, <code>s3:DeleteBucket</code>) on <code>*</code> without Condition</td><td>SOC 2 CC6.1/CC6.3 · CIS 1.16 · ISO A.5.15/A.8.2</td></tr>
+          <tr><td><code>IAM014</code></td><td><span class="sev-badge sev-MEDIUM">MEDIUM</span></td><td>Missing <code>aws:SecureTransport: "true"</code> TLS enforcement on S3 data policy</td><td>SOC 2 CC6.1/CC6.7 · CIS 2.1.1 · ISO A.8.24</td></tr>
+          <tr><td><code>IAM015</code></td><td><span class="sev-badge sev-MEDIUM">MEDIUM</span></td><td>Missing <code>aws:MultiFactorAuthPresent</code> on privileged human/admin policy</td><td>SOC 2 CC6.1/CC6.6 · CIS 1.10 · ISO A.5.17/A.8.5</td></tr>
+          <tr><td><code>IAM016</code></td><td><span class="sev-badge sev-MEDIUM">MEDIUM</span></td><td>Broad bulk data read (<code>s3:GetObject</code>, <code>dynamodb:Scan</code>, <code>bedrock:InvokeModel</code>) on <code>*</code> or legacy/missing IAM <code>Version</code></td><td>SOC 2 CC6.1 · CIS 1.16 · ISO A.5.15</td></tr>
+          <tr><td><code>IAM017</code></td><td><span class="sev-badge sev-MEDIUM">MEDIUM</span></td><td><code>aws_iam_role</code> missing <code>permissions_boundary</code> or excessive <code>max_session_duration &gt; 3600</code></td><td>SOC 2 CC6.1/CC6.3 · CIS 1.16 · ISO A.5.15/A.8.2</td></tr>
+          <tr><td><code>IAM018</code></td><td><span class="sev-badge sev-LOW">LOW</span></td><td>Weak <code>aws_iam_account_password_policy</code> (<code>minimum_password_length &lt; 14</code> or missing complexity requirements)</td><td>SOC 2 CC6.1 · CIS 1.8/1.9 · ISO A.5.17</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Example: Fixing an Unscoped GitHub Actions OIDC Trust Policy (IAM006)</h2>
+    <pre class="code-block">{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": {
+      "Federated": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+    },
+    "Action": "sts:AssumeRoleWithWebIdentity",
+    "Condition": {
+      "StringEquals": {
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+        "token.actions.githubusercontent.com:sub": "repo:your-org/your-repo:ref:refs/heads/main"
+      }
+    }
+  }]
+}</pre>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>LeastProof</strong> by <a href="https://oriancy.com/" rel="noopener">Oriancy</a> ·
+        Sébastien Borne — EI (d/b/a Oriancy) · SIREN 889 882 015 · Saint-Symphorien-d'Ozon, 69360, France
+      </div>
+      <div class="footer-links">
+        <a href="/">Scanner</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/support.html">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

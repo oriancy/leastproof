@@ -1,0 +1,47 @@
+name: LeastProof IAM & Terraform Gate
+
+on:
+  pull_request:
+    paths:
+      - "**/*.tf"
+      - "**/*policy*.json"
+      - "**/*iam*.json"
+      - "**/*trust*.json"
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: write
+
+jobs:
+  leastproof-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
+        with:
+          node-version: "22"
+
+      - name: Run LeastProof local audit (SARIF + SOC 2 CC6.1 Evidence Pack)
+        env:
+          LEASTPROOF_LICENSE_KEY: ${{ secrets.LEASTPROOF_LICENSE_KEY }}
+        run: |
+          node ./tools/leastproof-cli.js audit ./infra \
+            --out ./leastproof-evidence \
+            --fail-on high
+
+      - name: Upload SARIF 2.1.0 to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ./leastproof-evidence/leastproof-results.sarif
+
+      - name: Archive SHA-256 Auditor Pack
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: leastproof-soc2-cc61-evidence
+          path: ./leastproof-evidence/

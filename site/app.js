@@ -1,0 +1,294 @@
+(() => {
+  const LP = window.LeastProofEngine;
+  if (!LP) return;
+
+  const editor = document.getElementById("code-input");
+  const filenameInput = document.getElementById("filename-input");
+  const filePicker = document.getElementById("file-picker");
+  const dropzone = document.getElementById("dropzone");
+  const scanBtn = document.getElementById("btn-scan");
+  const clearBtn = document.getElementById("btn-clear");
+  const resultsSection = document.getElementById("results-section");
+  const summaryEl = document.getElementById("results-summary");
+  const blastEl = document.getElementById("blast-radius");
+  const findingsEl = document.getElementById("findings-list");
+  const patchesEl = document.getElementById("patches-container");
+  const copyDiffBtn = document.getElementById("btn-copy-diff");
+  const dlJsonBtn = document.getElementById("btn-download-json");
+  const proStatusEl = document.getElementById("pro-license-status");
+  const licenseInput = document.getElementById("license-key-input");
+  const unlockBtn = document.getElementById("btn-unlock-pro");
+  const proExportRow = document.getElementById("pro-export-row");
+  const fileListNote = document.getElementById("loaded-files-note");
+
+  if (!editor || !scanBtn) return;
+
+  let loadedMultiFiles = null;
+  let lastReport = null;
+  let proUnlocked = false;
+
+  function escHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function downloadBlob(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function renderReport(report) {
+    lastReport = report;
+    resultsSection.hidden = false;
+
+    const gradeColor =
+      report.grade === "A"
+        ? "var(--green)"
+        : report.grade === "B" || report.grade === "C"
+          ? "var(--amber)"
+          : "var(--crimson)";
+
+    summaryEl.innerHTML = [
+      `<div class="metric-box"><div class="metric-label">Posture Score</div><div class="metric-value" style="color:${gradeColor}">${report.score}/100 (${report.grade})</div></div>`,
+      `<div class="metric-box"><div class="metric-label">Critical</div><div class="metric-value" style="color:var(--crimson)">${report.counts.CRITICAL}</div></div>`,
+      `<div class="metric-box"><div class="metric-label">High</div><div class="metric-value" style="color:var(--amber)">${report.counts.HIGH}</div></div>`,
+      `<div class="metric-box"><div class="metric-label">Medium / Low</div><div class="metric-value">${report.counts.MEDIUM} / ${report.counts.LOW}</div></div>`,
+    ].join("");
+
+    blastEl.innerHTML = [
+      `<span class="trust-pill">Escalation Paths: <strong>${report.blastRadius.escalationPaths}</strong></span>`,
+      `<span class="trust-pill">Wildcard Admin: <strong>${report.blastRadius.wildcardAdminHits}</strong></span>`,
+      `<span class="trust-pill">Public Exposures: <strong>${report.blastRadius.publicExposures}</strong></span>`,
+      `<span class="trust-pill">Crypto / Logging Gaps: <strong>${report.blastRadius.encryptionOrLoggingGaps}</strong></span>`,
+      `<span class="trust-pill">Files Scanned: <strong>${report.filesScanned}</strong> · Rules: <strong>${report.rulesEvaluated}</strong></span>`,
+    ].join("");
+
+    if (report.findings.length === 0) {
+      findingsEl.innerHTML = `<div class="card-alt"><span class="sev-badge sev-PASS">PASS · 0 FINDINGS</span><p style="margin:8px 0 0">Zero issues detected across all 36 AWS IAM &amp; Terraform rules (SOC 2 CC6.1 / CIS AWS v5.0 / ISO 27001 A.5.15–A.8.24).</p></div>`;
+    } else {
+      findingsEl.innerHTML = report.findings
+        .map((f) => {
+          const tags = [
+            ...f.compliance.soc2.map((c) => `SOC 2 ${c}`),
+            ...f.compliance.cisAws,
+            ...f.compliance.iso27001.map((c) => `ISO ${c}`),
+          ]
+            .map((t) => `<span class="tag">${escHtml(t)}</span>`)
+            .join("");
+
+          return `<div class="finding-item sev-border-${escHtml(f.severity)}">
+            <div class="finding-head">
+              <span class="sev-badge sev-${escHtml(f.severity)}">${escHtml(f.severity)}</span>
+              <span class="finding-rule">${escHtml(f.ruleId)}</span>
+              <span class="finding-loc">${escHtml(f.file)}:${f.line}${f.resource ? ` · ${escHtml(f.resource)}` : ""}</span>
+            </div>
+            <p class="finding-msg"><strong>${escHtml(f.title)}</strong> — ${escHtml(f.message)}</p>
+            <p class="finding-fix"><strong>Remediation:</strong> ${escHtml(f.remediation)}</p>
+            <div class="tag-row">${tags}</div>
+          </div>`;
+        })
+        .join("");
+    }
+
+    if (report.patches.length === 0) {
+      patchesEl.innerHTML = `<p class="status-note">No remediation diff needed — configuration meets all 36 deterministic checks.</p>`;
+      copyDiffBtn.disabled = true;
+    } else {
+      patchesEl.innerHTML = report.patches
+        .map((p) => `<pre class="code-block">${escHtml(p.diff)}</pre>`)
+        .join("");
+      copyDiffBtn.disabled = false;
+    }
+
+    updateProButtons();
+  }
+
+  function runAudit() {
+    if (loadedMultiFiles && loadedMultiFiles.length > 0) {
+      renderReport(LP.auditFiles(loadedMultiFiles));
+      return;
+    }
+    const text = editor.value || "";
+    const fname = (filenameInput && filenameInput.value.trim()) || "policy.tf";
+    if (!text.trim()) {
+      resultsSection.hidden = true;
+      return;
+    }
+    renderReport(LP.auditContent(text, fname));
+  }
+
+  function loadExample(exampleId) {
+    const ex = LP.EXAMPLES.find((e) => e.id === exampleId);
+    if (!ex) return;
+    loadedMultiFiles = null;
+    if (fileListNote) fileListNote.textContent = "";
+    editor.value = ex.content;
+    if (filenameInput) filenameInput.value = ex.filename;
+    runAudit();
+  }
+
+  document.querySelectorAll("[data-example]").forEach((btn) => {
+    btn.addEventListener("click", () => loadExample(btn.getAttribute("data-example")));
+  });
+
+  scanBtn.addEventListener("click", runAudit);
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      loadedMultiFiles = null;
+      editor.value = "";
+      if (fileListNote) fileListNote.textContent = "";
+      resultsSection.hidden = true;
+    });
+  }
+
+  editor.addEventListener("input", () => {
+    loadedMultiFiles = null;
+    if (fileListNote) fileListNote.textContent = "";
+  });
+
+  async function ingestFileList(fileList) {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+    const loaded = [];
+    for (const f of files) {
+      const content = await f.text();
+      loaded.push({ name: f.name, content });
+    }
+    if (loaded.length === 1) {
+      loadedMultiFiles = null;
+      editor.value = loaded[0].content;
+      if (filenameInput) filenameInput.value = loaded[0].name;
+      if (fileListNote) fileListNote.textContent = `Loaded 1 local file: ${loaded[0].name} (0 bytes uploaded)`;
+    } else {
+      loadedMultiFiles = loaded;
+      editor.value = loaded.map((x) => `# === ${x.name} ===\n${x.content}`).join("\n\n");
+      if (filenameInput) filenameInput.value = `${loaded.length} files`;
+      if (fileListNote) {
+        fileListNote.textContent = `Loaded ${loaded.length} local files (${loaded.map((x) => x.name).join(", ")}) — 0 bytes uploaded`;
+      }
+    }
+    runAudit();
+  }
+
+  if (filePicker) {
+    filePicker.addEventListener("change", (ev) => ingestFileList(ev.target.files));
+  }
+
+  if (dropzone) {
+    dropzone.addEventListener("dragover", (ev) => {
+      ev.preventDefault();
+      dropzone.classList.add("drag-over");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag-over"));
+    dropzone.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      dropzone.classList.remove("drag-over");
+      ingestFileList(ev.dataTransfer.files);
+    });
+  }
+
+  if (dlJsonBtn) {
+    dlJsonBtn.addEventListener("click", () => {
+      if (!lastReport) return;
+      downloadBlob("leastproof-audit-summary.json", LP.toSignedAuditJson(lastReport), "application/json");
+    });
+  }
+
+  if (copyDiffBtn) {
+    copyDiffBtn.addEventListener("click", async () => {
+      if (!lastReport || lastReport.patches.length === 0) return;
+      const fullDiff = lastReport.patches.map((p) => p.diff).join("\n");
+      try {
+        await navigator.clipboard.writeText(fullDiff);
+        copyDiffBtn.textContent = "Copied Patch Diff";
+        setTimeout(() => {
+          copyDiffBtn.textContent = "Copy Remediation Patch (.diff)";
+        }, 1800);
+      } catch {
+        downloadBlob("leastproof-remediation.diff", fullDiff, "text/plain");
+      }
+    });
+  }
+
+  function updateProButtons() {
+    if (!proExportRow) return;
+    proExportRow.querySelectorAll("button").forEach((b) => {
+      b.disabled = !proUnlocked || !lastReport;
+    });
+  }
+
+  if (unlockBtn && licenseInput && proStatusEl) {
+    unlockBtn.addEventListener("click", async () => {
+      const key = licenseInput.value.trim();
+      if (!LP.isValidKeyFormat(key)) {
+        proStatusEl.textContent = "Enter a valid Polar.sh license key starting with LSTP-.";
+        return;
+      }
+      proStatusEl.textContent = "Validating license key with Polar.sh...";
+      try {
+        const res = await LP.validatePolarLicense(key);
+        if (res.valid) {
+          proUnlocked = true;
+          proStatusEl.textContent = "Pro / Team license active. SARIF 2.1.0, Auditor Markdown, CSV & SHA-256 Manifest unlocked locally.";
+          updateProButtons();
+        } else {
+          proUnlocked = false;
+          proStatusEl.textContent = `License check failed: ${res.reason || "invalid key"}`;
+          updateProButtons();
+        }
+      } catch {
+        proStatusEl.textContent = "Network error while contacting api.polar.sh. Scanning remains 100% offline.";
+      }
+    });
+  }
+
+  const dlSarif = document.getElementById("btn-dl-sarif");
+  const dlMd = document.getElementById("btn-dl-md");
+  const dlCsv = document.getElementById("btn-dl-csv");
+  const dlManifest = document.getElementById("btn-dl-manifest");
+
+  if (dlSarif) {
+    dlSarif.addEventListener("click", () => {
+      if (!proUnlocked || !lastReport) return;
+      downloadBlob("leastproof-results.sarif", LP.toSarif210(lastReport), "application/sarif+json");
+    });
+  }
+  if (dlMd) {
+    dlMd.addEventListener("click", () => {
+      if (!proUnlocked || !lastReport) return;
+      downloadBlob("leastproof-auditor-dossier.md", LP.toAuditorMarkdown(lastReport), "text/markdown");
+    });
+  }
+  if (dlCsv) {
+    dlCsv.addEventListener("click", () => {
+      if (!proUnlocked || !lastReport) return;
+      downloadBlob("leastproof-findings.csv", LP.toSafeCsv(lastReport), "text/csv");
+    });
+  }
+  if (dlManifest) {
+    dlManifest.addEventListener("click", () => {
+      if (!proUnlocked || !lastReport) return;
+      const manifest = LP.createSha256Manifest({
+        "leastproof-report.json": LP.toSignedAuditJson(lastReport),
+        "leastproof-results.sarif": LP.toSarif210(lastReport),
+        "leastproof-auditor-dossier.md": LP.toAuditorMarkdown(lastReport),
+        "leastproof-findings.csv": LP.toSafeCsv(lastReport),
+      });
+      downloadBlob("MANIFEST.sha256", manifest.text, "text/plain");
+    });
+  }
+
+  // Load initial vulnerable Terraform example so first-time visitors see real output immediately with 0 network calls
+  loadExample("terraform-vulnerable");
+})();

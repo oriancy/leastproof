@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeastProof — Zero-Upload AWS IAM &amp; Terraform Security Auditor (SOC 2 CC6.1)</title>
+  <meta name="description" content="Audit AWS IAM JSON policies and Terraform (*.tf) for privilege escalation, wildcard *:*, open 0.0.0.0/0 ports, public S3/RDS, and SOC 2 CC6.1 / CIS AWS v5.0 gaps 100% locally in your browser. Zero uploads, zero AWS keys.">
+  <link rel="canonical" href="https://leastproof.oriancy.com/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "LeastProof",
+    "url": "https://leastproof.oriancy.com/",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Any (Browser / Node.js >= 20)",
+    "description": "100% client-side, zero-upload AWS IAM JSON and Terraform (*.tf) least-privilege auditor with 36 deterministic rules (IAM001-IAM018 + TF001-TF018), remediation patch generator, SARIF 2.1.0, and SOC 2 CC6.1 / CIS AWS v5.0 auditor evidence pack.",
+    "offers": [
+      { "@type": "Offer", "name": "Free Browser Auditor", "price": "0", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "LeastProof Pro — Solo CLI", "price": "49", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "LeastProof Team — Org SOC 2 CC6.1 Pack", "price": "99", "priceCurrency": "USD" }
+    ],
+    "publisher": {
+      "@type": "Organization",
+      "name": "Oriancy",
+      "url": "https://oriancy.com/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="LeastProof logo" width="28" height="28">
+        <span>LeastProof</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="/" aria-current="page">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules (18)</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules (18)</a>
+        <a href="#pricing">CLI &amp; Pricing</a>
+        <a href="/support.html">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="kicker">100% Client-Side · 0 Bytes Uploaded · 0 AWS Keys Required</span>
+    <h1>Audit AWS IAM &amp; Terraform for Least-Privilege &amp; SOC 2 CC6.1 in 10 Seconds</h1>
+    <p class="lead">
+      Paste or drop AWS IAM JSON policies and Terraform (<code>*.tf</code>) files to catch
+      <code>iam:PassRole</code> escalation, unscoped GitHub OIDC trust policies, wildcard <code>*:*</code>,
+      open <code>0.0.0.0/0</code> database ports, public S3/RDS, and IMDSv1 gaps — entirely inside your browser.
+    </p>
+
+    <div class="trust-bar" role="list">
+      <span class="trust-pill" role="listitem">36 Deterministic Rules (IAM001–018 + TF001–018)</span>
+      <span class="trust-pill" role="listitem">Verifiable 0 Network Requests on Scan</span>
+      <span class="trust-pill" role="listitem">SOC 2 CC6.1 · CIS AWS v5.0 · ISO 27001</span>
+      <span class="trust-pill" role="listitem">One-Time CLI ($49 / $99) · No SaaS Lock-in</span>
+    </div>
+
+    <section class="card" aria-label="Interactive Local Auditor">
+      <div class="scanner-controls">
+        <strong>1. Load a Sample or Drop Local Files</strong>
+        <div class="btn-row" style="margin:0">
+          <button type="button" class="btn btn-inline" data-example="iam-overpermissive">Over-Permissive AWS IAM Policy</button>
+          <button type="button" class="btn btn-inline" data-example="terraform-vulnerable">Vulnerable Terraform AWS Stack</button>
+          <button type="button" class="btn btn-inline" data-example="hardened-baseline">Hardened Least-Privilege Config (0 findings)</button>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <span>Drag &amp; drop one or more local <code>.tf</code> / <code>.json</code> files here — processed strictly in browser memory.</span>
+        <label class="btn btn-inline" for="file-picker">Choose Local Files</label>
+        <input id="file-picker" type="file" accept=".tf,.json,.txt" multiple hidden>
+      </div>
+      <div id="loaded-files-note" class="status-note"></div>
+
+      <div class="input-meta">
+        <label for="filename-input">File label:</label>
+        <input id="filename-input" class="text-input" type="text" value="prod-stack.tf" aria-label="File name">
+      </div>
+
+      <label for="code-input" class="sr-only" style="position:absolute;left:-9999px">Paste AWS IAM JSON or Terraform HCL</label>
+      <textarea id="code-input" class="code-input" spellcheck="false" placeholder="Paste AWS IAM policy JSON or Terraform (*.tf) HCL here..."></textarea>
+
+      <div class="btn-row">
+        <button id="btn-scan" type="button" class="btn btn-primary">Run Local Audit (0 Upload)</button>
+        <button id="btn-clear" type="button" class="btn">Clear</button>
+      </div>
+    </section>
+
+    <section id="results-section" class="card" hidden aria-live="polite">
+      <h2 style="margin-top:0">2. Local Audit Results &amp; Blast-Radius</h2>
+      <div id="results-summary" class="summary-grid"></div>
+      <div id="blast-radius" class="trust-bar"></div>
+
+      <div class="btn-row">
+        <button id="btn-download-json" type="button" class="btn btn-green">Download Signed Audit Summary (.json + SHA-256)</button>
+        <button id="btn-copy-diff" type="button" class="btn">Copy Remediation Patch (.diff)</button>
+      </div>
+
+      <h3>Findings (Mapped to SOC 2 CC6.1 · CIS AWS v5.0 · ISO 27001)</h3>
+      <div id="findings-list" class="finding-list"></div>
+
+      <h3>Generated Least-Privilege Remediation Diff</h3>
+      <div id="patches-container"></div>
+
+      <div class="card-alt" style="margin-top:20px">
+        <h3 style="margin-top:0">Pro / Team Browser Exports (Polar.sh License Key <code>LSTP-*</code>)</h3>
+        <p style="margin:0 0 8px;font-size:0.9rem;color:var(--ink-muted)">
+          Already own a Solo or Team key? Unlock local in-browser exports for <strong>SARIF 2.1.0</strong>,
+          <strong>SOC 2 CC6.1 Auditor Markdown Dossier</strong>, <strong>Anti-Injection CSV</strong>, and
+          <strong>SHA-256 Manifest</strong>. License check contacts only <code>api.polar.sh</code> when you click Unlock; your Terraform/IAM files never leave your browser.
+        </p>
+        <div class="license-row">
+          <input id="license-key-input" class="text-input" type="text" placeholder="LSTP-XXXX-XXXX-XXXX" aria-label="Polar.sh License Key">
+          <button id="btn-unlock-pro" type="button" class="btn btn-primary btn-inline">Unlock Pro Exports</button>
+        </div>
+        <div id="pro-license-status" class="status-note"></div>
+        <div id="pro-export-row" class="btn-row">
+          <button id="btn-dl-sarif" type="button" class="btn" disabled>Export SARIF 2.1.0</button>
+          <button id="btn-dl-md" type="button" class="btn" disabled>Export Auditor Dossier (.md)</button>
+          <button id="btn-dl-csv" type="button" class="btn" disabled>Export Safe CSV</button>
+          <button id="btn-dl-manifest" type="button" class="btn" disabled>Export MANIFEST.sha256</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2>Zero-Subscription Local CLI &amp; SOC 2 CC6.1 Evidence Pack</h2>
+      <p class="lead">
+        Keep the browser scanner free forever. Upgrade once if you need a zero-dependency Node.js CLI
+        (<code>leastproof-cli</code>) for multi-module Terraform repositories, GitHub Code Scanning SARIF 2.1.0,
+        and auditor-ready SOC 2 CC6.1 / CIS AWS v5.0 dossiers — without paying $3,000–$18,000+/yr for CSPM SaaS.
+      </p>
+
+      <div class="pricing-grid">
+        <article class="price-card">
+          <div>
+            <strong>Free Browser Auditor</strong>
+            <div class="price-amount">$0</div>
+            <div class="price-sub">No signup · No email gate · 0 bytes uploaded</div>
+            <ul class="price-list">
+              <li>All 36 deterministic rules (<code>IAM001–018</code> + <code>TF001–018</code>)</li>
+              <li>Drag &amp; drop local <code>*.tf</code> &amp; IAM JSON files</li>
+              <li>Blast-radius breakdown &amp; least-privilege patch diff</li>
+              <li>Signed JSON audit summary with SHA-256 digest</li>
+            </ul>
+          </div>
+          <a class="btn" href="#code-input">Use Free Scanner Above</a>
+        </article>
+
+        <article class="price-card featured">
+          <div>
+            <strong>LeastProof Pro — Solo CLI</strong>
+            <div class="price-amount">$49</div>
+            <div class="price-sub">One-time payment via Polar.sh · 3 activations · 14-day offline grace</div>
+            <ul class="price-list">
+              <li><code>leastproof-cli</code> (Node.js &gt;= 20, 0 npm runtime deps, 0 Python)</li>
+              <li>Recursive repo scan across <code>*.tf</code> &amp; IAM JSON folders</li>
+              <li><strong>SARIF 2.1.0</strong> export for GitHub Code Scanning</li>
+              <li><strong>SOC 2 CC6.1 / CIS AWS v5.0 / ISO 27001</strong> Auditor Markdown + safe CSV + <code>MANIFEST.sha256</code></li>
+              <li>Unlocks Pro exports inside this browser tool too</li>
+            </ul>
+          </div>
+          <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ" rel="noopener">Buy Solo License ($49 One-Time)</a>
+        </article>
+
+        <article class="price-card">
+          <div>
+            <strong>LeastProof Team — Org SOC 2 Pack</strong>
+            <div class="price-amount">$99</div>
+            <div class="price-sub">One-time payment via Polar.sh · 15 activations (team + CI/CD)</div>
+            <ul class="price-list">
+              <li>Everything in <strong>LeastProof Solo</strong> + 15 activations</li>
+              <li><code>01-soc2-cc61-aws-iam-control-matrix.md</code></li>
+              <li><code>02-github-oidc-least-privilege-module.tf</code> (0 findings)</li>
+              <li><code>03-s3-rds-vpc-cis-v5-baseline.tf</code> (0 findings)</li>
+              <li><code>04-enterprise-cloud-security-rfp-answers.md</code> (14 answers)</li>
+              <li><code>05-leastproof-pr-gate.yml</code> GitHub Actions PR gate</li>
+            </ul>
+          </div>
+          <a class="btn btn-green" href="https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs" rel="noopener">Buy Team Pack ($99 One-Time)</a>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Honest Comparison: Open-Source CLIs &amp; Enterprise CSPM vs. LeastProof</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>0-Upload Browser Scanner (TF + IAM)</th>
+              <th>Runtime Footprint</th>
+              <th>SOC 2 CC6.1 Dossier + SHA-256</th>
+              <th>Pricing (2026)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Checkov</strong> (FOSS)</td>
+              <td>No official 0-upload web scanner</td>
+              <td>Python (~150 MB deps)</td>
+              <td>Custom scripting / Prisma Cloud</td>
+              <td>$0 CLI · $18,000+/yr Prisma Cloud</td>
+            </tr>
+            <tr>
+              <td><strong>Trivy</strong> (FOSS)</td>
+              <td>No official 0-upload web scanner</td>
+              <td>Go binary</td>
+              <td>Raw JSON/SARIF only</td>
+              <td>$0 CLI · Enterprise via Aqua</td>
+            </tr>
+            <tr>
+              <td><strong>Prowler Cloud / Snyk IaC</strong></td>
+              <td>Requires cloud account / SaaS upload</td>
+              <td>Cloud SaaS + credentials</td>
+              <td>Paid / Enterprise tiers</td>
+              <td>$2,844 – $15,000+/yr</td>
+            </tr>
+            <tr>
+              <td><strong>LeastProof</strong></td>
+              <td><strong>Yes — 100% browser, 0 bytes sent</strong></td>
+              <td><strong>68 KB single-file Node CLI (0 deps)</strong></td>
+              <td><strong>Built-in Markdown + CSV + SARIF + SHA-256</strong></td>
+              <td><strong>$0 Web · $49 Solo / $99 Team one-time</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>LeastProof</strong> by <a href="https://oriancy.com/" rel="noopener">Oriancy</a> ·
+        Sébastien Borne — EI (d/b/a Oriancy) · SIREN 889 882 015 · Saint-Symphorien-d'Ozon, 69360, France
+      </div>
+      <div class="footer-links">
+        <a href="/aws-iam-policy-auditor.html">IAM Rules</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/support.html">Support</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/leastproof-bundle.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

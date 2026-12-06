@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terraform Security Scanner — 18 AWS HCL Rules (TF001–TF018) for SOC 2 CC6.1 &amp; CIS AWS v5.0 | LeastProof</title>
+  <meta name="description" content="Complete reference of all 18 deterministic Terraform (*.tf) AWS security rules (TF001-TF018) in LeastProof: Security Groups 0.0.0.0/0, S3 Public Access Block & SSE, RDS encryption & deletion protection, EC2 IMDSv2, KMS rotation, CloudTrail, VPC Flow Logs, and TLS 1.2+.">
+  <link rel="canonical" href="https://leastproof.oriancy.com/terraform-security-scanner.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "LeastProof Terraform Security Scanner",
+      "url": "https://leastproof.oriancy.com/terraform-security-scanner.html",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any (Browser / Node.js >= 20)",
+      "description": "Zero-upload browser and CLI Terraform (*.tf) AWS security scanner covering 18 deterministic HCL rules (TF001-TF018) mapped to SOC 2 CC6.1, CIS AWS Foundations Benchmark v5.0, and ISO 27001."
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does LeastProof scan multi-file Terraform modules?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "LeastProof correlates AWS resources across all scanned *.tf files (for example matching aws_s3_bucket with aws_s3_bucket_public_access_block, SSE encryption, and versioning in separate files, or aws_vpc with aws_flow_log) with zero upload."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What compliance frameworks are mapped to TF001-TF018?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every Terraform rule maps directly to SOC 2 Trust Services Criteria (CC6.1, CC6.6, CC6.7, CC7.2, A1.2), CIS AWS Foundations Benchmark v5.0, ISO/IEC 27001:2022 (A.5.15-A.8.24), and PCI DSS v4.0.1."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does LeastProof require Python, Docker, or a Terraform binary?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The browser scanner runs in pure JavaScript and leastproof-cli is a single 68 KB Node.js (>= 20) file with zero npm runtime dependencies."
+          }
+        }
+      ]
+    }
+  ]
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="LeastProof logo" width="28" height="28">
+        <span>LeastProof</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="/">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules (18)</a>
+        <a href="/terraform-security-scanner.html" aria-current="page">Terraform Rules (18)</a>
+        <a href="/#pricing">CLI &amp; Pricing</a>
+        <a href="/support.html">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="kicker">Terraform HCL Security Reference · TF001–TF018</span>
+    <h1>Terraform Security Scanner: 18 AWS Infrastructure Rules (SOC 2 CC6.1 &amp; CIS AWS v5.0)</h1>
+    <p class="lead">
+      Static pre-merge checks for AWS Terraform (<code>*.tf</code>) resources with cross-file resource correlation
+      (S3 buckets ↔ Public Access Block / SSE / Versioning; VPC ↔ Flow Logs) — running 100% locally with zero AWS credentials.
+    </p>
+
+    <div class="btn-row">
+      <a class="btn btn-primary" href="/">Open Free 0-Upload Terraform Scanner</a>
+      <a class="btn" href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ" rel="noopener">Get Solo CLI ($49 One-Time)</a>
+      <a class="btn btn-green" href="https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs" rel="noopener">Get Team SOC 2 Pack ($99)</a>
+    </div>
+
+    <h2>Complete Terraform AWS Rule Catalog (TF001–TF018)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Rule ID</th>
+            <th>Severity</th>
+            <th>Check Description</th>
+            <th>SOC 2 / CIS AWS v5.0 / ISO 27001</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>TF001</code></td><td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td><td>Hardcoded AWS access key (<code>AKIA...</code>) or plaintext password/secret in <code>*.tf</code></td><td>SOC 2 CC6.1/CC6.7 · CIS 1.12 · ISO A.5.17/A.8.24</td></tr>
+          <tr><td><code>TF002</code></td><td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td><td>Security Group exposes SSH (<code>22</code>) or RDP (<code>3389</code>) to <code>0.0.0.0/0</code> or <code>::/0</code></td><td>SOC 2 CC6.1/CC6.6 · CIS 5.2/5.3 · ISO A.8.20/A.8.21</td></tr>
+          <tr><td><code>TF003</code></td><td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td><td>Security Group exposes database/cache ports (<code>5432</code>, <code>3306</code>, <code>6379</code>, <code>27017</code>, <code>9200</code>) to internet</td><td>SOC 2 CC6.1/CC6.6 · CIS 5.2 · ISO A.8.20/A.8.22</td></tr>
+          <tr><td><code>TF004</code></td><td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td><td>Security Group allows all ports/protocols (<code>-1</code> or <code>0..0</code>) from <code>0.0.0.0/0</code> or <code>::/0</code></td><td>SOC 2 CC6.1/CC6.6 · CIS 5.2 · ISO A.8.20</td></tr>
+          <tr><td><code>TF005</code></td><td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td><td>RDS <code>aws_db_instance</code> / <code>aws_rds_cluster</code> with <code>publicly_accessible = true</code></td><td>SOC 2 CC6.1/CC6.6 · CIS 2.3.3 · ISO A.8.20/A.8.22</td></tr>
+          <tr><td><code>TF006</code></td><td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td><td>S3 public ACL (<code>public-read</code> / <code>public-read-write</code>) or missing full <code>aws_s3_bucket_public_access_block</code></td><td>SOC 2 CC6.1/CC6.6 · CIS 2.1.4 · ISO A.5.15/A.8.20</td></tr>
+          <tr><td><code>TF007</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>RDS database missing encryption at rest (<code>storage_encrypted != true</code>)</td><td>SOC 2 CC6.1/CC6.7 · CIS 2.3.1 · ISO A.8.24</td></tr>
+          <tr><td><code>TF008</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>S3 bucket missing server-side encryption (<code>aws_s3_bucket_server_side_encryption_configuration</code> SSE-KMS/AES256)</td><td>SOC 2 CC6.1/CC6.7 · CIS 2.1.1 · ISO A.8.24</td></tr>
+          <tr><td><code>TF009</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>EC2 <code>aws_instance</code> / <code>aws_launch_template</code> allowing IMDSv1 (<code>http_tokens != "required"</code>)</td><td>SOC 2 CC6.1/CC6.6 · CIS 5.6 · ISO A.5.17/A.8.9</td></tr>
+          <tr><td><code>TF010</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>EBS volume or EC2 <code>root_block_device</code> missing <code>encrypted = true</code></td><td>SOC 2 CC6.1/CC6.7 · CIS 2.2.1 · ISO A.8.24</td></tr>
+          <tr><td><code>TF011</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>KMS key (<code>aws_kms_key</code>) missing automatic rotation (<code>enable_key_rotation != true</code>)</td><td>SOC 2 CC6.1/CC6.7 · CIS 3.6 · ISO A.8.24</td></tr>
+          <tr><td><code>TF012</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>CloudTrail disabled (<code>enable_logging = false</code>), single-region, or missing <code>enable_log_file_validation</code></td><td>SOC 2 CC6.1/CC7.2 · CIS 3.1/3.2 · ISO A.8.15</td></tr>
+          <tr><td><code>TF013</code></td><td><span class="sev-badge sev-HIGH">HIGH</span></td><td>Weak TLS protocol (<code>&lt; TLS 1.2</code>) on ALB/NLB listener (<code>ssl_policy</code>) or CloudFront distribution</td><td>SOC 2 CC6.1/CC6.7 · CIS 2.1.1 · ISO A.8.24</td></tr>
+          <tr><td><code>TF014</code></td><td><span class="sev-badge sev-MEDIUM">MEDIUM</span></td><td>RDS missing <code>deletion_protection = true</code> or <code>backup_retention_period &lt; 7</code></td><td>SOC 2 CC6.1/A1.2 · CIS 2.3.1 · ISO A.8.13</td></tr>
+          <tr><td><code>TF015</code></td><td><span class="sev-badge sev-MEDIUM">MEDIUM</span></td><td><code>aws_vpc</code> missing <code>aws_flow_log</code> network audit logging</td><td>SOC 2 CC6.1/CC7.2 · CIS 3.7 · ISO A.8.15/A.8.20</td></tr>
+          <tr><td><code>TF016</code></td><td><span class="sev-badge sev-MEDIUM">MEDIUM</span></td><td><code>aws_cloudwatch_log_group</code> missing <code>kms_key_id</code> or <code>retention_in_days</code></td><td>SOC 2 CC6.1/CC6.7/CC7.2 · CIS 3.4 · ISO A.8.15/A.8.24</td></tr>
+          <tr><td><code>TF017</code></td><td><span class="sev-badge sev-MEDIUM">MEDIUM</span></td><td><code>aws_s3_bucket</code> missing <code>aws_s3_bucket_versioning</code> (<code>status = "Enabled"</code>)</td><td>SOC 2 CC6.1/A1.2 · CIS 2.1.3 · ISO A.8.13</td></tr>
+          <tr><td><code>TF018</code></td><td><span class="sev-badge sev-LOW">LOW</span></td><td><code>aws_lambda_function</code> with plaintext secret-like env vars or missing <code>kms_key_arn</code></td><td>SOC 2 CC6.1/CC6.7 · CIS 1.12 · ISO A.5.17/A.8.24</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Example: CIS AWS v5.0 Hardened RDS &amp; EC2 IMDSv2 Snippet (0 Findings)</h2>
+    <pre class="code-block">resource "aws_db_instance" "prod" {
+  identifier              = "prod-postgres"
+  engine                  = "postgres"
+  publicly_accessible     = false
+  storage_encrypted       = true
+  kms_key_id              = aws_kms_key.prod.arn
+  deletion_protection     = true
+  backup_retention_period = 14
+}
+
+resource "aws_instance" "worker" {
+  ami           = "ami-0123456789abcdef0"
+  instance_type = "t3.medium"
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+  root_block_device {
+    encrypted  = true
+    kms_key_id = aws_kms_key.prod.arn
+  }
+}</pre>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>LeastProof</strong> by <a href="https://oriancy.com/" rel="noopener">Oriancy</a> ·
+        Sébastien Borne — EI (d/b/a Oriancy) · SIREN 889 882 015 · Saint-Symphorien-d'Ozon, 69360, France
+      </div>
+      <div class="footer-links">
+        <a href="/">Scanner</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/support.html">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
