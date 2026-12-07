@@ -1,7 +1,7 @@
 # LeastProof — Zero-Upload AWS IAM & Terraform Least-Privilege Auditor
 
 > Canonical URL: https://leastproof.oriancy.com/
-> Vendor: Oriancy (Sébastien Borne — EI · SIREN 889 882 015 · France)
+> Vendor: Oriancy, independent software studio based in France (statutory identity: https://oriancy.com/legal.html)
 > Support: support@oriancy.com
 > Parent Hub: https://oriancy.com/
 
