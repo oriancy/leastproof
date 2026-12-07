@@ -149,8 +149,10 @@ nav.top-nav a[aria-current="page"] {
   line-height: 1.4;
 }
 
+main.wrap,
 main {
-  padding: 32px 0 56px;
+  padding-top: 32px;
+  padding-bottom: 56px;
 }
 
 .kicker {
@@ -651,8 +653,10 @@ footer.site-footer {
   nav.top-nav::-webkit-scrollbar {
     display: none;
   }
+  main.wrap,
   main {
-    padding: 14px 0 40px;
+    padding-top: 14px;
+    padding-bottom: 40px;
   }
   .kicker {
     font-size: 0.7rem;

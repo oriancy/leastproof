@@ -82,4 +82,4 @@ Full rule references: [IAM Rules (`IAM001–018`)](https://leastproof.oriancy.co
 
 Core engine & CLI are released under the [MIT License](LICENSE).
 
-Sébastien Borne — EI (d/b/a [Oriancy](https://oriancy.com/)) · SIREN 889 882 015 · Saint-Symphorien-d'Ozon, 69360, France · `support@oriancy.com`
+Published by [Oriancy](https://oriancy.com/) · [Legal notice](https://oriancy.com/legal.html) · `support@oriancy.com`
