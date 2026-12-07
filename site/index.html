@@ -356,6 +356,45 @@ Verdict: 0 wildcard *:* policies · 0 public S3/RDS/SG</pre>
       </div>
     </section>
 
+    <section id="waitlist-capture" class="capture-band" aria-label="Pro release notes and free IAM and Terraform rules">
+      <div class="capture-copy">
+        <p class="capture-kicker">RELEASE NOTES &amp; FREE RULES · 0 SPAM</p>
+        <h2>Not ready for Pro today? Get new AWS IAM &amp; Terraform rules first.</h2>
+        <p>Receive quiet changelog alerts when we publish new CIS AWS v5 checks, privilege-escalation patterns, and LeastProof Pro updates.</p>
+      </div>
+      <form
+        class="capture-form"
+        action="https://waitlist.oriancy.com/api/waitlist"
+        method="post"
+        data-waitlist-form
+        data-product="leastproof"
+        data-source="leastproof-home"
+        data-success-msg="Confirmed. LeastProof release notes &amp; new free rules are queued."
+        data-already-msg="You are already subscribed to LeastProof release notes."
+        novalidate
+      >
+        <input type="hidden" name="product" value="leastproof">
+        <input type="hidden" name="source" value="leastproof-home">
+        <label class="sr-only" for="lp-waitlist-email">Work or personal email</label>
+        <input
+          id="lp-waitlist-email"
+          name="email"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          placeholder="you@company.com"
+          required
+        >
+        <div class="hp-field" aria-hidden="true">
+          <label for="lp-website-hp">Website</label>
+          <input id="lp-website-hp" name="website_hp" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <button type="submit" class="capture-submit">Get Pro release notes &amp; free rules</button>
+        <p class="capture-meta">Zero spam. Unsubscribe anytime. Stored privately on Cloudflare KV — never sold or shared.</p>
+        <p class="capture-status" data-waitlist-status role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
     <section class="quartet-band" aria-label="Oriancy Local Security Quartet">
       <div class="quartet-head">
         <h2>Oriancy Local Security Quartet</h2>
@@ -412,5 +451,6 @@ Verdict: 0 wildcard *:* policies · 0 public S3/RDS/SG</pre>
 
   <script src="/leastproof-bundle.js"></script>
   <script src="/app.js"></script>
+  <script defer src="/waitlist.js"></script>
 </body>
 </html>
