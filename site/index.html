@@ -181,7 +181,7 @@
           <a class="btn" href="#code-input">Use Free Scanner Above</a>
         </article>
 
-        <article class="price-card featured">
+        <article class="price-card">
           <div>
             <strong>LeastProof Pro — Solo CLI</strong>
             <div class="price-amount">$49</div>
@@ -194,12 +194,15 @@
               <li>Unlocks Pro exports inside this browser tool too</li>
             </ul>
           </div>
-          <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ" rel="noopener">Buy Solo License ($49 One-Time)</a>
+          <div>
+            <a class="btn" style="width:100%;" href="https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ" rel="noopener">Buy Solo License ($49 One-Time)</a>
+            <p class="price-guarantee">Instant MoR VAT invoice (Polar) · 14-day no-questions-asked refund</p>
+          </div>
         </article>
 
-        <article class="price-card">
+        <article class="price-card featured">
           <div>
-            <strong>LeastProof Team — Org SOC 2 Pack</strong>
+            <strong>Best for Teams · Expense-Ready — Org SOC 2 Pack</strong>
             <div class="price-amount">$99</div>
             <div class="price-sub">One-time payment via Polar.sh · 15 activations (team + CI/CD)</div>
             <ul class="price-list">
@@ -211,8 +214,43 @@
               <li><code>05-leastproof-pr-gate.yml</code> GitHub Actions PR gate</li>
             </ul>
           </div>
-          <a class="btn btn-green" href="https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs" rel="noopener">Buy Team Pack ($99 One-Time)</a>
+          <div>
+            <a class="btn btn-primary" style="width:100%;" href="https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs" rel="noopener">Buy Team Pack ($99 One-Time)</a>
+            <p class="price-guarantee">Expense-ready MoR invoice · 14-day no-questions-asked refund · 0 subscription</p>
+          </div>
         </article>
+      </div>
+
+      <div class="pack-preview" aria-label="What is inside LeastProof Pro Pack">
+        <h3>What's inside the Pro Pack (<code>leastproof-team-v1.0.0.zip</code> — Real Deliverable Excerpts)</h3>
+        <p style="margin:0;font-size:0.88rem;color:var(--ink-muted);">
+          Inspect real Terraform OIDC &amp; SOC 2 CC6.1 artifacts included in the Team Pack ZIP — zero AWS credentials needed, zero CSPM SaaS fees.
+        </p>
+        <div class="pack-preview-grid">
+          <div class="pack-snippet-card">
+            <strong>01 · GitHub Actions OIDC Least-Privilege Terraform Module</strong>
+            <pre class="pack-snippet-pre">resource "aws_iam_role" "github_deploy" {
+  name = "gh-oidc-scoped-deploy"
+  assume_role_policy = jsonencode({
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Federated = aws_iam_openid_connect_provider.gh.arn }
+      Action    = "sts:AssumeRoleWithWebIdentity"
+      Condition = { StringEquals = { "token.actions.githubusercontent.com:sub" = var.repo_sub } }
+    }]
+  })
+}</pre>
+          </div>
+          <div class="pack-snippet-card">
+            <strong>02 · SOC 2 CC6.1 / CIS AWS v5.0 Control Matrix &amp; Seal</strong>
+            <pre class="pack-snippet-pre">| Control | Rules Checked | CIS AWS v5.0 | Evidence Artifact |
+|---|---|---|---|
+| SOC 2 CC6.1 | IAM001-IAM018 | 1.16, 1.22 | iam-findings.csv |
+| SOC 2 CC6.6 | TF001-TF012   | 2.1, 5.2   | tf-sarif.sarif   |
+| SOC 2 CC6.7 | TF008, TF011  | 2.2, 2.3   | MANIFEST.sha256  |
+Verdict: 0 wildcard *:* policies · 0 public S3/RDS/SG</pre>
+          </div>
+        </div>
       </div>
     </section>
 
