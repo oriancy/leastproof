@@ -1,0 +1,7 @@
+- id: leastproof
+  name: LeastProof AWS IAM & Terraform Least-Privilege Audit
+  description: 100% local, zero-telemetry AWS IAM & Terraform (*.tf) security & privilege-escalation audit.
+  entry: leastproof-cli audit . --fail-on high
+  language: node
+  files: (?i)(\.tf$|iam.*\.json$|policy.*\.json$|trust.*\.json$|role.*\.json$|scp.*\.json$)
+  pass_filenames: false

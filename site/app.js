@@ -20,12 +20,14 @@
   const unlockBtn = document.getElementById("btn-unlock-pro");
   const proExportRow = document.getElementById("pro-export-row");
   const fileListNote = document.getElementById("loaded-files-note");
+  const proPreviewEl = document.getElementById("pro-preview-shell");
 
   if (!editor || !scanBtn) return;
 
   let loadedMultiFiles = null;
   let lastReport = null;
   let proUnlocked = false;
+  let activePreviewTab = "sarif";
 
   function escHtml(s) {
     return String(s ?? "")
@@ -111,6 +113,116 @@
     }
 
     updateProButtons();
+    renderProPreview(report);
+  }
+
+  function renderProPreview(report) {
+    if (!proPreviewEl || !report) return;
+    proPreviewEl.hidden = false;
+
+    const fullSarifStr = LP.toSarif210(report);
+    let sarifSnippet = fullSarifStr;
+    try {
+      const parsed = JSON.parse(fullSarifStr);
+      if (parsed.runs && parsed.runs[0] && Array.isArray(parsed.runs[0].results)) {
+        const total = parsed.runs[0].results.length;
+        if (total > 4) {
+          parsed.runs[0].results = parsed.runs[0].results.slice(0, 4);
+          sarifSnippet =
+            JSON.stringify(parsed, null, 2) +
+            `\n// ... +${total - 4} additional finding(s) exported by leastproof-cli audit . --format sarif`;
+        }
+      }
+    } catch {
+      // Keep full string
+    }
+
+    const fullMd = LP.toAuditorMarkdown(report);
+    const mdLines = fullMd.split("\n");
+    const mdSnippet =
+      mdLines.length > 26
+        ? mdLines.slice(0, 26).join("\n") + `\n\n... (+${mdLines.length - 26} more lines in full SOC 2 CC6.1 / CIS AWS v5.0 Dossier)`
+        : fullMd;
+
+    const manifestObj = LP.createSha256Manifest({
+      "leastproof-report.json": LP.toSignedAuditJson(report),
+      "leastproof-results.sarif": fullSarifStr,
+      "leastproof-auditor-dossier.md": fullMd,
+      "leastproof-findings.csv": LP.toSafeCsv(report),
+    });
+
+    const content =
+      activePreviewTab === "sarif"
+        ? sarifSnippet
+        : activePreviewTab === "dossier"
+          ? mdSnippet
+          : manifestObj.text;
+
+    proPreviewEl.innerHTML = "";
+
+    const head = document.createElement("div");
+    head.className = "pro-preview-head";
+    const titleWrap = document.createElement("div");
+    const h3 = document.createElement("h3");
+    h3.textContent = "Preview Pro Output — Generated Live from Your Scan";
+    const sub = document.createElement("p");
+    sub.className = "pro-preview-sub";
+    sub.textContent =
+      "Inspect the exact SARIF 2.1.0, SOC 2 CC6.1 / CIS AWS v5.0 Markdown dossier, and SHA-256 manifest unlocked by LeastProof Pro ($49 Solo / $99 Team).";
+    titleWrap.appendChild(h3);
+    titleWrap.appendChild(sub);
+    head.appendChild(titleWrap);
+    proPreviewEl.appendChild(head);
+
+    const tabs = document.createElement("div");
+    tabs.className = "pro-preview-tabs";
+    tabs.setAttribute("role", "tablist");
+    const tabDefs = [
+      { id: "sarif", label: "SARIF 2.1.0 (GitHub Code Scanning)" },
+      { id: "dossier", label: "SOC 2 CC6.1 / CIS v5.0 Dossier (.md)" },
+      { id: "manifest", label: "MANIFEST.sha256 (Tamper-Evident Seal)" },
+    ];
+    for (const td of tabDefs) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pro-tab-btn" + (activePreviewTab === td.id ? " is-active" : "");
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", activePreviewTab === td.id ? "true" : "false");
+      btn.textContent = td.label;
+      btn.addEventListener("click", () => {
+        activePreviewTab = td.id;
+        renderProPreview(lastReport);
+      });
+      tabs.appendChild(btn);
+    }
+    proPreviewEl.appendChild(tabs);
+
+    const pre = document.createElement("pre");
+    pre.className = "pro-preview-code";
+    pre.textContent = content;
+    proPreviewEl.appendChild(pre);
+
+    const foot = document.createElement("div");
+    foot.className = "pro-preview-foot";
+    const note = document.createElement("span");
+    note.textContent = "One-time Polar.sh license (MoR VAT invoice, 0 subscription, 14-day refund).";
+    const ctaWrap = document.createElement("div");
+    ctaWrap.className = "pro-preview-cta";
+
+    const soloA = document.createElement("a");
+    soloA.className = "btn btn-inline";
+    soloA.href = "https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ";
+    soloA.textContent = "Unlock Solo ($49)";
+    const teamA = document.createElement("a");
+    teamA.className = "btn btn-primary btn-inline";
+    teamA.href = "https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs";
+    teamA.textContent = "Unlock Team ($99 · Expense-Ready)";
+    ctaWrap.appendChild(soloA);
+    ctaWrap.appendChild(teamA);
+
+    foot.appendChild(note);
+    foot.appendChild(ctaWrap);
+    proPreviewEl.appendChild(foot);
   }
 
   function runAudit() {

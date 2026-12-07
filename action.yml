@@ -1,0 +1,45 @@
+name: "LeastProof AWS IAM & Terraform Security Auditor"
+description: "100% local, zero-telemetry AWS IAM JSON & Terraform (*.tf) least-privilege auditor, escalation detector & SARIF 2.1.0 generator."
+author: "Oriancy"
+
+branding:
+  icon: "shield"
+  color: "orange"
+
+inputs:
+  path:
+    description: "Directory or file path containing AWS IAM JSON policies or Terraform (*.tf) files"
+    required: false
+    default: "."
+  fail-on:
+    description: "Fail the workflow on severity threshold: critical, high, medium, low, or none"
+    required: false
+    default: "high"
+  format:
+    description: "Output format: json, sarif, md, csv, or pr-comment (sarif/md/csv/pr-comment require Pro license-key)"
+    required: false
+    default: "json"
+  out:
+    description: "Optional output directory to write full Pro Auditor Pack + MANIFEST.sha256 (requires Pro license-key)"
+    required: false
+    default: ""
+  sarif-file:
+    description: "Optional SARIF 2.1.0 output file path (requires Pro license-key)"
+    required: false
+    default: ""
+  license-key:
+    description: "Optional Polar.sh LeastProof Pro license key (LSTP-...) for SARIF, Markdown, CSV & Evidence Pack exports"
+    required: false
+    default: ""
+
+outputs:
+  findings-count:
+    description: "Total number of AWS IAM / Terraform findings detected"
+  score:
+    description: "Overall least-privilege security score (0-100)"
+  sarif-file:
+    description: "Path to generated SARIF 2.1.0 file when enabled"
+
+runs:
+  using: "node20"
+  main: "dist/action.js"

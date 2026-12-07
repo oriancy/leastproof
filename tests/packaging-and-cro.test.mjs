@@ -1,0 +1,35 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+
+test("action.yml, dist/action.js, .pre-commit-hooks.yaml and package.json are valid", () => {
+  const actionRaw = fs.readFileSync(path.join(ROOT, "action.yml"), "utf8");
+  assert.ok(actionRaw.includes('using: "node20"'));
+  assert.ok(actionRaw.includes('main: "dist/action.js"'));
+  assert.ok(actionRaw.includes("branding:") && actionRaw.includes("inputs:") && actionRaw.includes("outputs:"));
+  assert.ok(fs.existsSync(path.join(ROOT, "dist", "action.js")), "dist/action.js must exist");
+
+  const hooksRaw = fs.readFileSync(path.join(ROOT, ".pre-commit-hooks.yaml"), "utf8");
+  assert.ok(hooksRaw.includes("- id: leastproof"));
+  assert.ok(hooksRaw.includes("language: node"));
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  assert.equal(pkg.author, "Oriancy");
+  assert.equal(pkg.publishConfig?.access, "public");
+});
+
+test("site/index.html includes live Preview Pro Output, Expense Email, comparison & clean vendor note", () => {
+  const html = fs.readFileSync(path.join(ROOT, "site", "index.html"), "utf8");
+  const js = fs.readFileSync(path.join(ROOT, "site", "app.js"), "utf8");
+  assert.ok(html.includes('id="pro-preview-shell"'), "index.html has pro-preview-shell");
+  assert.ok(js.includes("Preview Pro Output"), "app.js renders Preview Pro Output");
+  assert.ok(html.includes("Expense Email"), "index.html includes Expense Email CTA");
+  assert.ok(html.includes("mailto:?subject="), "Expense Email uses pre-filled mailto:");
+  assert.ok(!html.includes("StackBlueprint storefront"), "no confusing StackBlueprint storefront label");
+  assert.ok(html.includes("Checkov") && html.includes("Trivy"), "comparison table present");
+});

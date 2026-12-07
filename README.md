@@ -27,10 +27,35 @@ cd leastproof
 npm ci && npm run build
 
 # Audit AWS IAM JSON & Terraform (*.tf) files locally
-node dist/cli.js .
+node dist/cli.js audit .
 
 # Verify typecheck, full test suite, and zero prod vulnerabilities
 npm run typecheck && npm test && npm audit --omit=dev
+```
+
+### GitHub Action & `pre-commit`
+
+Use the built-in `action.yml` in any workflow (Node 20 native, 0 external action dependencies):
+
+```yaml
+- name: LeastProof AWS IAM & Terraform Audit
+  uses: sebastienborne42/leastproof@v1 # pin to full 40-char commit SHA in production
+  with:
+    path: "."
+    fail-on: "high"
+    # Optional Pro inputs for SARIF upload:
+    # sarif-file: "leastproof.sarif"
+    # license-key: ${{ secrets.LEASTPROOF_LICENSE_KEY }}
+```
+
+Or enable shift-left scanning via `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/sebastienborne42/leastproof
+    rev: v1.0.0
+    hooks:
+      - id: leastproof
 ```
 
 With an optional Pro / Team license (`LSTP-*`):
