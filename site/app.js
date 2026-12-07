@@ -29,6 +29,87 @@
   let proUnlocked = false;
   let activePreviewTab = "sarif";
 
+  const PREVIEW_LINE_LIMIT = 3;
+  const POLAR_SOLO_URL = "https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ";
+  const POLAR_TEAM_URL = "https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs";
+  const POLAR_QUARTET_URL = "https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y";
+
+  function slicePreviewLines(fullText, maxLines) {
+    const allLines = String(fullText || "").split("\n");
+    const visible = allLines.slice(0, maxLines);
+    const hiddenLines = Math.max(0, allLines.length - visible.length);
+    return {
+      previewText: visible.join("\n"),
+      totalLines: allLines.length,
+      hiddenLines,
+    };
+  }
+
+  function renderPatchesSection(report) {
+    if (!patchesEl) return;
+    if (report.patches.length === 0) {
+      patchesEl.innerHTML = `<p class="status-note">No remediation diff needed — configuration meets all 36 deterministic checks.</p>`;
+      if (copyDiffBtn) copyDiffBtn.disabled = true;
+      return;
+    }
+
+    if (copyDiffBtn) copyDiffBtn.disabled = false;
+    if (proUnlocked) {
+      patchesEl.innerHTML = report.patches
+        .map((p) => `<pre class="code-block">${escHtml(p.diff)}</pre>`)
+        .join("");
+      return;
+    }
+
+    const fullDiff = report.patches.map((p) => p.diff).join("\n");
+    const sliced = slicePreviewLines(fullDiff, PREVIEW_LINE_LIMIT);
+    patchesEl.innerHTML = "";
+    const pre = document.createElement("pre");
+    pre.className = "code-block";
+    pre.setAttribute("data-testid", "diff-preview-code");
+    pre.textContent = sliced.previewText;
+    patchesEl.appendChild(pre);
+
+    if (sliced.hiddenLines > 0) {
+      const gate = document.createElement("div");
+      gate.className = "pro-gate-box";
+      gate.setAttribute("data-testid", "diff-export-gate");
+
+      const meta = document.createElement("div");
+      meta.className = "pro-gate-meta";
+      const span = document.createElement("span");
+      const badge = document.createElement("span");
+      badge.className = "pro-gate-badge";
+      badge.textContent = "Pro Auto-Fix Diff";
+      span.appendChild(badge);
+      span.appendChild(
+        document.createTextNode(
+          `Showing first ${PREVIEW_LINE_LIMIT} of ${sliced.totalLines} least-privilege diff lines (${report.patches.length} patch(es)). +${sliced.hiddenLines} lines locked in browser preview.`
+        )
+      );
+      meta.appendChild(span);
+      gate.appendChild(meta);
+
+      const actions = document.createElement("div");
+      actions.className = "pro-gate-actions";
+      const soloLink = document.createElement("a");
+      soloLink.className = "btn btn-primary btn-inline";
+      soloLink.href = POLAR_SOLO_URL;
+      soloLink.rel = "noopener";
+      soloLink.textContent = "Unlock Full Diff & CLI — $49";
+      const teamLink = document.createElement("a");
+      teamLink.className = "btn btn-inline";
+      teamLink.href = POLAR_TEAM_URL;
+      teamLink.rel = "noopener";
+      teamLink.textContent = "Pro Team (10 seats) — $99";
+      actions.appendChild(soloLink);
+      actions.appendChild(teamLink);
+      gate.appendChild(actions);
+
+      patchesEl.appendChild(gate);
+    }
+  }
+
   function escHtml(s) {
     return String(s ?? "")
       .replace(/&/g, "&amp;")
@@ -133,15 +214,7 @@
         .join("");
     }
 
-    if (report.patches.length === 0) {
-      patchesEl.innerHTML = `<p class="status-note">No remediation diff needed — configuration meets all 36 deterministic checks.</p>`;
-      if (copyDiffBtn) copyDiffBtn.disabled = true;
-    } else {
-      patchesEl.innerHTML = report.patches
-        .map((p) => `<pre class="code-block">${escHtml(p.diff)}</pre>`)
-        .join("");
-      if (copyDiffBtn) copyDiffBtn.disabled = false;
-    }
+    renderPatchesSection(report);
 
     updateProButtons();
     renderProPreview(report);
@@ -152,29 +225,7 @@
     proPreviewEl.hidden = false;
 
     const fullSarifStr = LP.toSarif210(report);
-    let sarifSnippet = fullSarifStr;
-    try {
-      const parsed = JSON.parse(fullSarifStr);
-      if (parsed.runs && parsed.runs[0] && Array.isArray(parsed.runs[0].results)) {
-        const total = parsed.runs[0].results.length;
-        if (total > 4) {
-          parsed.runs[0].results = parsed.runs[0].results.slice(0, 4);
-          sarifSnippet =
-            JSON.stringify(parsed, null, 2) +
-            `\n// ... +${total - 4} additional finding(s) exported by leastproof-cli audit . --format sarif`;
-        }
-      }
-    } catch {
-      // Keep full string
-    }
-
     const fullMd = LP.toAuditorMarkdown(report);
-    const mdLines = fullMd.split("\n");
-    const mdSnippet =
-      mdLines.length > 26
-        ? mdLines.slice(0, 26).join("\n") + `\n\n... (+${mdLines.length - 26} more lines in full SOC 2 CC6.1 / CIS AWS v5.0 Dossier)`
-        : fullMd;
-
     const manifestObj = LP.createSha256Manifest({
       "leastproof-report.json": LP.toSignedAuditJson(report),
       "leastproof-results.sarif": fullSarifStr,
@@ -182,12 +233,15 @@
       "leastproof-findings.csv": LP.toSafeCsv(report),
     });
 
-    const content =
+    const fullContent =
       activePreviewTab === "sarif"
-        ? sarifSnippet
+        ? fullSarifStr
         : activePreviewTab === "dossier"
-          ? mdSnippet
+          ? fullMd
           : manifestObj.text;
+    const sliced = proUnlocked
+      ? { previewText: fullContent, totalLines: fullContent.split("\n").length, hiddenLines: 0 }
+      : slicePreviewLines(fullContent, PREVIEW_LINE_LIMIT);
 
     proPreviewEl.innerHTML = "";
 
@@ -195,11 +249,16 @@
     head.className = "pro-preview-head";
     const titleWrap = document.createElement("div");
     const h3 = document.createElement("h3");
-    h3.textContent = "Preview Pro Output — Generated Live from Your Scan";
+    h3.textContent = proUnlocked
+      ? "Preview Pro Output — Full Exports Unlocked"
+      : "Preview Pro Output (First 3 Lines) — Generated Live from Your Scan";
     const sub = document.createElement("p");
     sub.className = "pro-preview-sub";
+    const criticalHigh = (report.counts?.CRITICAL || 0) + (report.counts?.HIGH || 0);
     sub.textContent =
-      "Inspect the exact SARIF 2.1.0, SOC 2 CC6.1 / CIS AWS v5.0 Markdown dossier, and SHA-256 manifest unlocked by LeastProof Pro ($49 Solo / $99 Team).";
+      criticalHigh > 0
+        ? `${criticalHigh} critical/high finding(s) detected — LeastProof Pro CLI exports full SARIF 2.1.0, SOC 2 CC6.1 / CIS AWS v5.0 dossier & SHA-256 manifest ($49 one-time).`
+        : "Browser diagnostics above stay 100% free and instant. Full SARIF 2.1.0 exports, SOC 2 CC6.1 / CIS AWS v5.0 Markdown dossiers, and SHA-256 manifests are unlocked with LeastProof Pro.";
     titleWrap.appendChild(h3);
     titleWrap.appendChild(sub);
     head.appendChild(titleWrap);
@@ -219,6 +278,7 @@
       btn.className = "pro-tab-btn" + (activePreviewTab === td.id ? " is-active" : "");
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", activePreviewTab === td.id ? "true" : "false");
+      btn.setAttribute("data-pro-tab", td.id);
       btn.textContent = td.label;
       btn.addEventListener("click", () => {
         activePreviewTab = td.id;
@@ -230,30 +290,69 @@
 
     const pre = document.createElement("pre");
     pre.className = "pro-preview-code";
-    pre.textContent = content;
+    pre.setAttribute("data-testid", "pro-preview-code");
+    pre.textContent = sliced.previewText;
     proPreviewEl.appendChild(pre);
 
-    const foot = document.createElement("div");
-    foot.className = "pro-preview-foot";
-    const note = document.createElement("span");
-    note.textContent = "One-time Polar.sh license (MoR VAT invoice, 0 subscription, 14-day refund).";
-    const ctaWrap = document.createElement("div");
-    ctaWrap.className = "pro-preview-cta";
+    const gateBox = document.createElement("div");
+    gateBox.className = "pro-gate-box";
+    gateBox.setAttribute("data-testid", "pro-export-gate");
+
+    const gateMeta = document.createElement("div");
+    gateMeta.className = "pro-gate-meta";
+    const gateSummary = document.createElement("span");
+    const gateBadge = document.createElement("span");
+    gateBadge.className = "pro-gate-badge";
+    gateBadge.textContent = proUnlocked ? "Pro Unlocked" : "Pro Export";
+    gateSummary.appendChild(gateBadge);
+
+    const tabLabel =
+      activePreviewTab === "sarif"
+        ? "SARIF 2.1.0"
+        : activePreviewTab === "dossier"
+          ? "SOC 2 CC6.1 / CIS v5.0 Dossier"
+          : "MANIFEST.sha256";
+    const summaryCopy = proUnlocked
+      ? `Showing all ${sliced.totalLines} ${tabLabel} lines (${report.findings.length} findings). Use the Pro Export buttons below to download.`
+      : `Showing first ${PREVIEW_LINE_LIMIT} of ${sliced.totalLines} ${tabLabel} lines (${report.findings.length} findings). +${sliced.hiddenLines} lines locked in browser preview.`;
+    gateSummary.appendChild(document.createTextNode(summaryCopy));
+    gateMeta.appendChild(gateSummary);
+    gateBox.appendChild(gateMeta);
+
+    const actions = document.createElement("div");
+    actions.className = "pro-gate-actions";
 
     const soloA = document.createElement("a");
-    soloA.className = "btn btn-inline";
-    soloA.href = "https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ";
-    soloA.textContent = "Unlock Solo ($49)";
-    const teamA = document.createElement("a");
-    teamA.className = "btn btn-primary btn-inline";
-    teamA.href = "https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs";
-    teamA.textContent = "Unlock Team ($99 · Expense-Ready)";
-    ctaWrap.appendChild(soloA);
-    ctaWrap.appendChild(teamA);
+    soloA.className = "btn btn-primary btn-inline";
+    soloA.href = POLAR_SOLO_URL;
+    soloA.rel = "noopener";
+    soloA.setAttribute("data-cta", "scanner-unlock-pro-49");
+    soloA.textContent = "Unlock Full SARIF & Dossier — $49";
 
-    foot.appendChild(note);
-    foot.appendChild(ctaWrap);
-    proPreviewEl.appendChild(foot);
+    const teamA = document.createElement("a");
+    teamA.className = "btn btn-inline";
+    teamA.href = POLAR_TEAM_URL;
+    teamA.rel = "noopener";
+    teamA.setAttribute("data-cta", "scanner-unlock-pro-99");
+    teamA.textContent = "Pro Team (10 seats) — $99";
+
+    const quartetA = document.createElement("a");
+    quartetA.className = "btn btn-inline";
+    quartetA.href = POLAR_QUARTET_URL;
+    quartetA.rel = "noopener";
+    quartetA.textContent = "All 4 DevSecOps Tools — $139";
+
+    actions.appendChild(soloA);
+    actions.appendChild(teamA);
+    actions.appendChild(quartetA);
+    gateBox.appendChild(actions);
+
+    const guarantee = document.createElement("p");
+    guarantee.className = "pro-gate-guarantee";
+    guarantee.textContent =
+      "One-time payment via Polar.sh (no subscription) · Instant MoR VAT invoice · 14-day money-back guarantee · Includes offline CLI, GitHub Action & pre-commit hook.";
+    gateBox.appendChild(guarantee);
+    proPreviewEl.appendChild(gateBox);
   }
 
   function runAudit() {
@@ -368,6 +467,16 @@
   if (copyDiffBtn) {
     copyDiffBtn.addEventListener("click", async () => {
       if (!lastReport || lastReport.patches.length === 0) return;
+      if (!proUnlocked) {
+        copyDiffBtn.textContent = "Full Patch Locked — Unlock Pro ($49)";
+        setTimeout(() => {
+          copyDiffBtn.textContent = "Copy Remediation Patch (.diff)";
+        }, 2000);
+        if (proPreviewEl && typeof proPreviewEl.scrollIntoView === "function") {
+          proPreviewEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        return;
+      }
       const fullDiff = lastReport.patches.map((p) => p.diff).join("\n");
       try {
         await navigator.clipboard.writeText(fullDiff);
@@ -400,8 +509,12 @@
         const res = await LP.validatePolarLicense(key);
         if (res.valid) {
           proUnlocked = true;
-          proStatusEl.textContent = "Pro / Team license active. SARIF 2.1.0, Auditor Markdown, CSV & SHA-256 Manifest unlocked locally.";
+          proStatusEl.textContent = "Pro / Team license active. Full diff, SARIF 2.1.0, Auditor Markdown, CSV & SHA-256 Manifest unlocked locally.";
           updateProButtons();
+          if (lastReport) {
+            renderPatchesSection(lastReport);
+            renderProPreview(lastReport);
+          }
         } else {
           proUnlocked = false;
           proStatusEl.textContent = `License check failed: ${res.reason || "invalid key"}`;
@@ -448,6 +561,24 @@
       downloadBlob("MANIFEST.sha256", manifest.text, "text/plain");
     });
   }
+
+  // Dynamic local checklist enrichment for waitlist.js v2 (0 bytes uploaded)
+  window.OriancyUnlockProviders = window.OriancyUnlockProviders || {};
+  window.OriancyUnlockProviders.leastproof = ({ email, defaultPack }) => {
+    const base = defaultPack.buildMarkdown();
+    if (!lastReport) {
+      return `${base}\n\n---\nPrepared locally for: ${email}\n`;
+    }
+    const rules = Array.from(new Set((lastReport.findings || []).map((f) => `${f.ruleId} (${f.title})`))).slice(0, 10);
+    const summaryBlock = [
+      "## Your Local Browser Scan Snapshot (0 Bytes Uploaded)",
+      `- **Score**: ${lastReport.score}/100 (Grade ${lastReport.grade})`,
+      `- **Findings**: ${lastReport.counts.CRITICAL} critical, ${lastReport.counts.HIGH} high, ${lastReport.counts.MEDIUM} medium, ${lastReport.counts.LOW} low`,
+      rules.length > 0 ? `- **Triggered Rules**: ${rules.join(", ")}` : "- **Triggered Rules**: None (PASS)",
+      "",
+    ].join("\n");
+    return `${summaryBlock}${base}\n\n---\nPrepared locally for: ${email}\n`;
+  };
 
   // Load initial example/snippet so first-time visitors see real output immediately with 0 network calls
   const initialSnippet = document.body && document.body.getAttribute("data-initial-snippet");
