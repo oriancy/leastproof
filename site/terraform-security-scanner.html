@@ -10,54 +10,81 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
-  [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "LeastProof Terraform Security Scanner",
-      "url": "https://leastproof.oriancy.com/terraform-security-scanner.html",
-      "applicationCategory": "SecurityApplication",
-      "operatingSystem": "Any (Browser / Node.js >= 20)",
-      "description": "Zero-upload browser and CLI Terraform (*.tf) AWS security scanner covering 18 deterministic HCL rules (TF001-TF018) mapped to SOC 2 CC6.1, CIS AWS Foundations Benchmark v5.0, and ISO 27001."
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "How does LeastProof scan multi-file Terraform modules?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "LeastProof correlates AWS resources across all scanned *.tf files (for example matching aws_s3_bucket with aws_s3_bucket_public_access_block, SSE encryption, and versioning in separate files, or aws_vpc with aws_flow_log) with zero upload."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What compliance frameworks are mapped to TF001-TF018?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Every Terraform rule maps directly to SOC 2 Trust Services Criteria (CC6.1, CC6.6, CC6.7, CC7.2, A1.2), CIS AWS Foundations Benchmark v5.0, ISO/IEC 27001:2022 (A.5.15-A.8.24), and PCI DSS v4.0.1."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Does LeastProof require Python, Docker, or a Terraform binary?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. The browser scanner runs in pure JavaScript and leastproof-cli is a single 68 KB Node.js (>= 20) file with zero npm runtime dependencies."
-          }
-        }
-      ]
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "LeastProof Terraform Security Scanner",
+    "url": "https://leastproof.oriancy.com/terraform-security-scanner.html",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Any (Browser / Node.js >= 20)",
+    "description": "Zero-upload browser and CLI Terraform (*.tf) AWS security scanner covering 18 deterministic HCL rules (TF001-TF018) mapped to SOC 2 CC6.1, CIS AWS Foundations Benchmark v5.0, and ISO 27001.",
+    "publisher": {
+      "@type": "Organization",
+      "@id": "https://oriancy.com/#organization",
+      "name": "Oriancy",
+      "url": "https://oriancy.com/",
+      "logo": "https://oriancy.com/og.png"
     }
-  ]
-  </script>
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does LeastProof scan multi-file Terraform modules?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "LeastProof correlates AWS resources across all scanned *.tf files (for example matching aws_s3_bucket with aws_s3_bucket_public_access_block, SSE encryption, and versioning in separate files, or aws_vpc with aws_flow_log) with zero upload."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What compliance frameworks are mapped to TF001-TF018?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Every Terraform rule maps directly to SOC 2 Trust Services Criteria (CC6.1, CC6.6, CC6.7, CC7.2, A1.2), CIS AWS Foundations Benchmark v5.0, ISO/IEC 27001:2022 (A.5.15-A.8.24), and PCI DSS v4.0.1."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does LeastProof require Python, Docker, or a Terraform binary?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. The browser scanner runs in pure JavaScript and leastproof-cli is a single 68 KB Node.js (>= 20) file with zero npm runtime dependencies."
+        }
+      }
+    ]
+  }
+]
+</script>
   <meta property="og:image" content="https://leastproof.oriancy.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="LeastProof: Audit AWS IAM &amp; Terraform for least privilege in 10 seconds.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://leastproof.oriancy.com/og.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://leastproof.oriancy.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Terraform Security Scanner — 18 AWS HCL Rules (TF001–TF018) for SOC 2 CC6.1 & CIS AWS v5.0",
+      "item": "https://leastproof.oriancy.com/terraform-security-scanner.html"
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <header class="site-header">

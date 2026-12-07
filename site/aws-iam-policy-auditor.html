@@ -10,54 +10,81 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
-  [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "LeastProof AWS IAM Policy Auditor",
-      "url": "https://leastproof.oriancy.com/aws-iam-policy-auditor.html",
-      "applicationCategory": "SecurityApplication",
-      "operatingSystem": "Any (Browser / Node.js >= 20)",
-      "description": "Zero-upload AWS IAM JSON and Terraform IAM policy auditor covering 18 deterministic rules (IAM001-IAM018) for privilege escalation, trust policies, and SOC 2 CC6.1 compliance."
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Does LeastProof require AWS credentials or upload my IAM policies?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. LeastProof runs 100% locally in your browser or via a zero-dependency Node.js CLI. Zero AWS keys are required and zero bytes are uploaded during scans."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Which AWS IAM privilege-escalation paths does LeastProof catch?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "LeastProof detects full wildcards (IAM001), dangerous service wildcards (IAM002), unscoped iam:PassRole paired with Lambda/EC2/ECS/Glue (IAM003), direct IAM/Lambda mutation actions like iam:CreatePolicyVersion and iam:AttachRolePolicy (IAM004), public Principal '*' trust policies (IAM005), and unscoped GitHub Actions OIDC trust policies missing token.actions.githubusercontent.com:sub (IAM006)."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can LeastProof audit IAM policies embedded inside Terraform (*.tf) files?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. LeastProof parses standalone IAM JSON files as well as Terraform aws_iam_policy, aws_iam_role, jsonencode(), heredocs, and data aws_iam_policy_document blocks."
-          }
-        }
-      ]
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "LeastProof AWS IAM Policy Auditor",
+    "url": "https://leastproof.oriancy.com/aws-iam-policy-auditor.html",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Any (Browser / Node.js >= 20)",
+    "description": "Zero-upload AWS IAM JSON and Terraform IAM policy auditor covering 18 deterministic rules (IAM001-IAM018) for privilege escalation, trust policies, and SOC 2 CC6.1 compliance.",
+    "publisher": {
+      "@type": "Organization",
+      "@id": "https://oriancy.com/#organization",
+      "name": "Oriancy",
+      "url": "https://oriancy.com/",
+      "logo": "https://oriancy.com/og.png"
     }
-  ]
-  </script>
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does LeastProof require AWS credentials or upload my IAM policies?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. LeastProof runs 100% locally in your browser or via a zero-dependency Node.js CLI. Zero AWS keys are required and zero bytes are uploaded during scans."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which AWS IAM privilege-escalation paths does LeastProof catch?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "LeastProof detects full wildcards (IAM001), dangerous service wildcards (IAM002), unscoped iam:PassRole paired with Lambda/EC2/ECS/Glue (IAM003), direct IAM/Lambda mutation actions like iam:CreatePolicyVersion and iam:AttachRolePolicy (IAM004), public Principal '*' trust policies (IAM005), and unscoped GitHub Actions OIDC trust policies missing token.actions.githubusercontent.com:sub (IAM006)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can LeastProof audit IAM policies embedded inside Terraform (*.tf) files?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. LeastProof parses standalone IAM JSON files as well as Terraform aws_iam_policy, aws_iam_role, jsonencode(), heredocs, and data aws_iam_policy_document blocks."
+        }
+      }
+    ]
+  }
+]
+</script>
   <meta property="og:image" content="https://leastproof.oriancy.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="LeastProof: Audit AWS IAM &amp; Terraform for least privilege in 10 seconds.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://leastproof.oriancy.com/og.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://leastproof.oriancy.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "AWS IAM Policy Auditor — 18 Least-Privilege & Escalation Rules (IAM001–IAM018)",
+      "item": "https://leastproof.oriancy.com/aws-iam-policy-auditor.html"
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <header class="site-header">

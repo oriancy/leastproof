@@ -2,12 +2,33 @@
 
 [![CI](https://github.com/sebastienborne42/leastproof/actions/workflows/ci.yml/badge.svg)](https://github.com/sebastienborne42/leastproof/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1e3a5f.svg)](LICENSE)
+[![Release: v1.0.0](https://img.shields.io/badge/Release-v1.0.0-1e3a5f.svg)](https://github.com/sebastienborne42/leastproof/releases/tag/v1.0.0)
+[![Rules: 36 IAM+TF](https://img.shields.io/badge/Rules-36%20IAM%20%2B%20Terraform-0f172a.svg)](https://leastproof.oriancy.com/rules.html)
+[![Zero Telemetry](https://img.shields.io/badge/Egress-0%20bytes-brightgreen.svg)](https://leastproof.oriancy.com/#scanner)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-1f6f50.svg)](package.json)
 
 **0-upload local AWS IAM JSON & Terraform (`*.tf`) least-privilege security auditor (`36` deterministic rules · SOC 2 CC6.1 / CIS AWS Benchmark v5.0 / ISO 27001).**
 
-**[Try Free 0-Upload Browser Scanner → https://leastproof.oriancy.com/](https://leastproof.oriancy.com/)**  
+> **[Try Free 0-Upload Browser Scanner (All 36 Rules, 0 AWS Creds)](https://leastproof.oriancy.com/)** · **[Browse All 36 Rules (`/rules.html`)](https://leastproof.oriancy.com/rules.html)** · **[LeastProof vs AWS Access Analyzer & Checkov](https://leastproof.oriancy.com/leastproof-vs-aws-access-analyzer.html)** · **[Unlock Pro Pack ($49 Solo / $99 Team · Polar.sh)](https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ)**
+
 *(0 bytes uploaded · 0 AWS credentials · verifiable `0` network requests during scan in DevTools)*
+
+---
+
+## Free Core (MIT) vs. Pro Auditor Pack ($49 Solo / $99 Team)
+
+| Capability | Free MIT Core & Browser (`$0`) | Pro Solo (`$49` one-time) | Team SOC 2 CC6.1 (`$99` one-time) |
+|---|:---:|:---:|:---:|
+| All `36` rules (`IAM001–IAM018` + `TF001–TF018`) with cross-file correlation | Yes | Yes | Yes |
+| 0-upload browser auditor + remediation patch diff + signed SHA-256 JSON summary | Yes | Yes | Yes |
+| Local MIT CLI (`node dist/cli.js audit .`, 0 runtime deps) & GitHub Action | Yes | Yes | Yes |
+| SARIF 2.1.0 export for GitHub Code Scanning | — | Yes | Yes |
+| SOC 2 CC6.1 / CIS AWS v5.0 / ISO 27001 Auditor Markdown + Safe CSV + `MANIFEST.sha256` | — | Yes | Yes |
+| Activations (workstations + CI runners, 14-day offline grace) | Unlimited | 3 | 15 |
+| SOC 2 CC6.1 matrix, hardened GitHub OIDC & S3/RDS/VPC `.tf` modules (`0` findings), 14 RFP answers & PR gate | — | — | Yes |
+| **Checkout (Polar.sh, one-time)** | [Launch Web Scanner](https://leastproof.oriancy.com/) | [Buy Solo — $49](https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ) | [Buy Team — $99](https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs) |
+
+- **Oriancy DevSecOps Quartet Bundle** ([StackGuard](https://github.com/sebastienborne42/stackguard) + [ComplyProof](https://github.com/sebastienborne42/complyproof) + [RunnerProof](https://github.com/sebastienborne42/runnerproof) + LeastProof): [Solo `$139` (save `$47`)](https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y) · [Team `$249` (save `$147`)](https://buy.polar.sh/polar_cl_hnJpkutnVnBghDVEi8mMHl9kWItLkTCf6kN440UiWh1) · Instant Polar.sh MoR VAT invoice · **14-day money-back guarantee**.
 
 ---
 
@@ -80,26 +101,7 @@ node dist/cli.js . --format pack --out ./soc2-cc61-evidence
 | **AWS IAM Least-Privilege & Escalation** | `IAM001–IAM018` | Full admin wildcard (`*:*`), `iam:PassRole` on `*` or paired with Lambda/EC2/ECS/Glue without `iam:PassedToService`, direct IAM mutation (`CreatePolicyVersion`, `AttachRolePolicy`, `PutRolePolicy`, `UpdateAssumeRolePolicy`), `lambda:UpdateFunctionCode`, public `Principal: "*"`, unscoped GitHub OIDC `token.actions.githubusercontent.com:sub`, cross-account `sts:AssumeRole` without `ExternalId`, `NotAction`/`NotResource`, unscoped `kms:Decrypt` / `secretsmanager:GetSecretValue`, destructive deletes, missing `aws:SecureTransport` / MFA / `permissions_boundary`, weak password policies |
 | **Terraform AWS Perimeter & Crypto** | `TF001–TF018` | Hardcoded `AKIA` keys or plaintext DB passwords, Security Group `0.0.0.0/0` / `::/0` on SSH (22), RDP (3389), Postgres/MySQL/Redis/MongoDB or all ports (`-1`), publicly accessible RDS, unencrypted RDS / missing deletion protection, S3 public ACLs & cross-file missing Public Access Block / SSE / Versioning, EC2 IMDSv1 (`http_tokens != "required"`), unencrypted EBS, KMS keys without rotation, CloudTrail gaps, `< TLS 1.2` ALB/CloudFront policies, VPC without Flow Logs, unencrypted CloudWatch Logs, plaintext Lambda env secrets |
 
-Full rule references: [IAM Rules (`IAM001–018`)](https://leastproof.oriancy.com/aws-iam-policy-auditor.html) · [Terraform Rules (`TF001–018`)](https://leastproof.oriancy.com/terraform-security-scanner.html)
-
----
-
-## Free MIT Core vs. Pro Auditor Pack (One-Time · 0 Subscriptions)
-
-| Capability | Free MIT Core & Browser (`$0`) | Pro Solo (`$49` one-time) | Team SOC 2 CC6.1 (`$99` one-time) |
-|---|:---:|:---:|:---:|
-| All `36` rules (`IAM001–IAM018` + `TF001–TF018`) with cross-file correlation | Yes | Yes | Yes |
-| 0-upload browser auditor + remediation patch diff + signed SHA-256 JSON summary | Yes | Yes | Yes |
-| Local MIT CLI (`node dist/cli.js .`, 68 KB single-file, 0 runtime deps) | Yes | Yes | Yes |
-| SARIF 2.1.0 export for GitHub Code Scanning | — | Yes | Yes |
-| SOC 2 CC6.1 / CIS AWS v5.0 / ISO 27001 Auditor Markdown + Safe CSV + `MANIFEST.sha256` | — | Yes | Yes |
-| Activations (workstations + CI runners, 14-day offline grace) | Unlimited | 3 | 15 |
-| SOC 2 CC6.1 matrix, hardened GitHub OIDC & S3/RDS/VPC `.tf` modules (`0` findings), 14 RFP answers & PR gate | — | — | Yes |
-| **Checkout (Polar.sh, one-time)** | [Launch Web Scanner](https://leastproof.oriancy.com/) | [Buy Solo — $49](https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ) | [Buy Team — $99](https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs) |
-
-**Oriancy Local DevSecOps Quartet Bundle** *(StackGuard + ComplyProof + RunnerProof + LeastProof — all 4 local CLIs & auditor packs on one-time licenses)*:
-- **Quartet Solo (`$139`, save `$47`)**: https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y
-- **Quartet Team (`$249`, save `$147`)**: https://buy.polar.sh/polar_cl_hnJpkutnVnBghDVEi8mMHl9kWItLkTCf6kN440UiWh1
+Full rule catalog: [leastproof.oriancy.com/rules.html](https://leastproof.oriancy.com/rules.html) · [IAM Rules (`IAM001–018`)](https://leastproof.oriancy.com/aws-iam-policy-auditor.html) · [Terraform Rules (`TF001–018`)](https://leastproof.oriancy.com/terraform-security-scanner.html)
 
 ---
 

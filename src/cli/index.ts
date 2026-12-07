@@ -157,7 +157,7 @@ function printHelp(): void {
       "  leastproof-cli rules",
       "",
       "Options:",
-      "  --format <json|sarif|md|csv|pr-comment>   Output format (default: json; Pro formats require LSTP-* key)",
+      "  --format <json|text|sarif|md|csv|pr-comment> Output format (default: json; Pro formats require LSTP-* key)",
       "  --out <dir>                               Write full Pro Auditor Pack + MANIFEST.sha256",
       "  --license <LSTP-...>                      Polar.sh Pro/Team license key (or env LEASTPROOF_LICENSE_KEY)",
       "  --fail-on <critical|high|medium|low|none> Exit code 1 threshold (default: high)",
@@ -262,8 +262,25 @@ async function main(): Promise<void> {
     const manifest = createSha256Manifest(artifacts);
     fs.writeFileSync(path.join(absOut, "MANIFEST.sha256"), manifest.text, "utf8");
     process.stdout.write(
-      `Wrote Pro Auditor Pack (${Object.keys(artifacts).length} files + MANIFEST.sha256) to ${absOut}\n`,
+      `Wrote Pro Auditor Pack (${Object.keys(artifacts).length} files + MANIFEST.sha256) to ${absOut}\n` +
+        "Tip: Oriancy DevSecOps Quartet (StackGuard · RunnerProof · ComplyProof) — 100% local CLI tools → https://oriancy.com/#quartet-bundles\n",
     );
+  } else if (format === "text") {
+    const lines = [
+      `LeastProof v${LEASTPROOF_VERSION} — ${report.filesScanned} file(s) · Score ${report.score}/100 (Grade ${report.grade})`,
+      `Findings: ${report.counts.CRITICAL} critical, ${report.counts.HIGH} high, ${report.counts.MEDIUM} medium, ${report.counts.LOW} low`,
+    ];
+    for (const f of report.findings) {
+      lines.push(`[${f.severity}] ${f.ruleId} ${f.file}:${f.line} — ${f.message}`);
+    }
+    const hasWorkflows = fs.existsSync(path.join(rootBase, ".github", "workflows"));
+    lines.push(
+      "",
+      hasWorkflows
+        ? "Tip: .github/workflows detected — audit GitHub Actions supply-chain & SHA pinning locally with RunnerProof (https://runnerproof.oriancy.com/)"
+        : "Tip: Oriancy DevSecOps Quartet (StackGuard · RunnerProof · ComplyProof) — 100% local CLI tools → https://oriancy.com/#quartet-bundles",
+    );
+    process.stdout.write(lines.join("\n") + "\n");
   } else if (format === "sarif") {
     process.stdout.write(toSarif210(report) + "\n");
   } else if (format === "md") {

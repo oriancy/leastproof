@@ -70,3 +70,10 @@ LeastProof is a 100% client-side, zero-telemetry static security auditor and zer
 - Fix Terraform EC2 IMDSv1 & Unencrypted RDS / EBS / KMS (TF007–TF012): https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html
 - Privacy: https://leastproof.oriancy.com/privacy.html
 - Support & Legal: https://leastproof.oriancy.com/support.html
+
+## Full Reference, Rule Hub & Comparisons
+
+- [Complete Full-Text Reference (llms-full.txt)](https://leastproof.oriancy.com/llms-full.txt): Full compiled documentation, rules, and structured summaries for AI coding agents
+- [LeastProof Complete Rules & Controls Hub](https://leastproof.oriancy.com/rules.html): Searchable catalog with exact IDs, remediation, and compliance mappings
+- [LeastProof vs AWS Access Analyzer](https://leastproof.oriancy.com/leastproof-vs-aws-access-analyzer.html): Honest side-by-side technical & pricing comparison
+- [RSS 2.0 Feed](https://leastproof.oriancy.com/rss.xml): Official updates and guides feed

@@ -14,67 +14,89 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
-  [
-    {
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      "headline": "How to Fix Terraform EC2 IMDSv1, Unencrypted RDS/EBS, KMS Rotation, and CloudTrail (TF007–TF012)",
-      "description": "Terraform encryption and metadata hardening guide covering TF007 (RDS encryption), TF009 (EC2 IMDSv2 http_tokens = required), TF010 (EBS encryption), TF011 (KMS rotation), and TF012 (CloudTrail) with a 0-upload scanner.",
-      "url": "https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html",
-      "mainEntityOfPage": "https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html",
-      "datePublished": "2026-12-06",
-      "dateModified": "2026-12-06",
-      "proficiencyLevel": "Intermediate",
-      "dependencies": "Terraform HCL, AWS EC2, RDS, KMS, CloudTrail",
-      "author": {
-        "@type": "Organization",
-        "name": "Oriancy",
-        "url": "https://oriancy.com/"
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "Oriancy",
-        "url": "https://oriancy.com/"
-      }
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How to Fix Terraform EC2 IMDSv1, Unencrypted RDS/EBS, KMS Rotation, and CloudTrail (TF007–TF012)",
+    "description": "Terraform encryption and metadata hardening guide covering TF007 (RDS encryption), TF009 (EC2 IMDSv2 http_tokens = required), TF010 (EBS encryption), TF011 (KMS rotation), and TF012 (CloudTrail) with a 0-upload scanner.",
+    "url": "https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html",
+    "mainEntityOfPage": "https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html",
+    "datePublished": "2026-12-06",
+    "dateModified": "2026-12-07",
+    "proficiencyLevel": "Intermediate",
+    "dependencies": "Terraform HCL, AWS EC2, RDS, KMS, CloudTrail",
+    "author": {
+      "@type": "Organization",
+      "name": "Oriancy",
+      "url": "https://oriancy.com/"
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Why must EC2 instances set http_tokens = \"required\" in Terraform?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "IMDSv1 (http_tokens = \"optional\") answers unauthenticated HTTP GET requests to 169.254.169.254, allowing any SSRF vulnerability in an application or reverse proxy to steal the EC2 instance's IAM role credentials. Setting http_tokens = \"required\" enforces IMDSv2 session tokens (CIS AWS v5.0 5.6)."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I enable storage_encrypted = true on an existing unencrypted AWS RDS instance in-place?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No—changing storage_encrypted from false to true forces Terraform to replace the RDS instance. For existing production databases, take a snapshot, copy the snapshot with KMS encryption enabled, restore into a new encrypted instance, and cut over traffic."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Why do CIS AWS v5.0 and SOC 2 require KMS enable_key_rotation = true and CloudTrail log file validation?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "CIS AWS v5.0 3.6 requires annual symmetric KMS key rotation to limit cryptographic blast radius, while CIS 3.1/3.2 and SOC 2 CC7.2 require multi-region CloudTrail with enable_log_file_validation = true so auditors can detect log tampering."
-          }
-        }
-      ]
+    "publisher": {
+      "@type": "Organization",
+      "@id": "https://oriancy.com/#organization",
+      "name": "Oriancy",
+      "url": "https://oriancy.com/",
+      "logo": "https://oriancy.com/og.png"
     }
-  ]
-  </script>
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why must EC2 instances set http_tokens = \"required\" in Terraform?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "IMDSv1 (http_tokens = \"optional\") answers unauthenticated HTTP GET requests to 169.254.169.254, allowing any SSRF vulnerability in an application or reverse proxy to steal the EC2 instance's IAM role credentials. Setting http_tokens = \"required\" enforces IMDSv2 session tokens (CIS AWS v5.0 5.6)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I enable storage_encrypted = true on an existing unencrypted AWS RDS instance in-place?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No—changing storage_encrypted from false to true forces Terraform to replace the RDS instance. For existing production databases, take a snapshot, copy the snapshot with KMS encryption enabled, restore into a new encrypted instance, and cut over traffic."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why do CIS AWS v5.0 and SOC 2 require KMS enable_key_rotation = true and CloudTrail log file validation?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "CIS AWS v5.0 3.6 requires annual symmetric KMS key rotation to limit cryptographic blast radius, while CIS 3.1/3.2 and SOC 2 CC7.2 require multi-region CloudTrail with enable_log_file_validation = true so auditors can detect log tampering."
+        }
+      }
+    ]
+  }
+]
+</script>
   <meta property="og:image" content="https://leastproof.oriancy.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="LeastProof: Audit AWS IAM &amp; Terraform for least privilege in 10 seconds.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://leastproof.oriancy.com/og.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://leastproof.oriancy.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "How to Fix Terraform EC2 IMDSv1 & Unencrypted RDS / EBS / KMS",
+      "item": "https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html"
+    }
+  ]
+}
+  </script>
 </head>
 <body data-initial-snippet="snippet-imdsv1-vuln">
   <header class="site-header">

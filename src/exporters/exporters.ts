@@ -32,6 +32,7 @@ export function toSarif210(report: AuditReport): string {
               shortDescription: { text: r.title },
               fullDescription: { text: r.description },
               help: { text: r.remediation },
+              helpUri: `https://leastproof.oriancy.com/rules.html#${r.id}`,
               defaultConfiguration: { level: sarifLevel(r.severity) },
               properties: {
                 category: r.category,

@@ -14,67 +14,89 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
-  [
-    {
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      "headline": "How to Fix AWS IAM Wildcard Action: '*' and Resource: '*' Policies (IAM001 / IAM004)",
-      "description": "Least-privilege AWS IAM remediation guide covering CIS AWS v5.0 1.16 and SOC 2 CC6.1 wildcard policy findings (IAM001, IAM002, IAM004) with before/after JSON diffs and an embedded 0-upload scanner.",
-      "url": "https://leastproof.oriancy.com/fix-aws-iam-wildcard-action-resource.html",
-      "mainEntityOfPage": "https://leastproof.oriancy.com/fix-aws-iam-wildcard-action-resource.html",
-      "datePublished": "2026-12-06",
-      "dateModified": "2026-12-06",
-      "proficiencyLevel": "Intermediate",
-      "dependencies": "AWS IAM JSON, Terraform HCL",
-      "author": {
-        "@type": "Organization",
-        "name": "Oriancy",
-        "url": "https://oriancy.com/"
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "Oriancy",
-        "url": "https://oriancy.com/"
-      }
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How to Fix AWS IAM Wildcard Action: '*' and Resource: '*' Policies (IAM001 / IAM004)",
+    "description": "Least-privilege AWS IAM remediation guide covering CIS AWS v5.0 1.16 and SOC 2 CC6.1 wildcard policy findings (IAM001, IAM002, IAM004) with before/after JSON diffs and an embedded 0-upload scanner.",
+    "url": "https://leastproof.oriancy.com/fix-aws-iam-wildcard-action-resource.html",
+    "mainEntityOfPage": "https://leastproof.oriancy.com/fix-aws-iam-wildcard-action-resource.html",
+    "datePublished": "2026-12-06",
+    "dateModified": "2026-12-07",
+    "proficiencyLevel": "Intermediate",
+    "dependencies": "AWS IAM JSON, Terraform HCL",
+    "author": {
+      "@type": "Organization",
+      "name": "Oriancy",
+      "url": "https://oriancy.com/"
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Why does CIS AWS Foundations Benchmark v5.0 1.16 fail policies with Action: \"*\" and Resource: \"*\"?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "CIS AWS 1.16 prohibits customer-managed or inline IAM policies that grant full administrative privileges (*:*). Any compromised credential or application bug holding that policy gains unrestricted control over billing, KMS keys, IAM users, and production data across the entire AWS account."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do I refactor an IAM wildcard policy into least privilege without breaking production?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Replace Action: \"*\" with the exact service-level verbs your workload invokes (for example s3:GetObject and s3:ListBucket), narrow Resource to explicit bucket or key ARNs, add guard conditions like aws:SecureTransport: \"true\", and validate the refactored policy in staging or via IAM Access Analyzer."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Does LeastProof send my private IAM policy JSON to a backend API?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. All 36 IAM and Terraform rules run inside leastproof-bundle.js directly in browser memory with zero bytes uploaded and zero AWS credentials required."
-          }
-        }
-      ]
+    "publisher": {
+      "@type": "Organization",
+      "@id": "https://oriancy.com/#organization",
+      "name": "Oriancy",
+      "url": "https://oriancy.com/",
+      "logo": "https://oriancy.com/og.png"
     }
-  ]
-  </script>
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why does CIS AWS Foundations Benchmark v5.0 1.16 fail policies with Action: \"*\" and Resource: \"*\"?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "CIS AWS 1.16 prohibits customer-managed or inline IAM policies that grant full administrative privileges (*:*). Any compromised credential or application bug holding that policy gains unrestricted control over billing, KMS keys, IAM users, and production data across the entire AWS account."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I refactor an IAM wildcard policy into least privilege without breaking production?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Replace Action: \"*\" with the exact service-level verbs your workload invokes (for example s3:GetObject and s3:ListBucket), narrow Resource to explicit bucket or key ARNs, add guard conditions like aws:SecureTransport: \"true\", and validate the refactored policy in staging or via IAM Access Analyzer."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does LeastProof send my private IAM policy JSON to a backend API?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. All 36 IAM and Terraform rules run inside leastproof-bundle.js directly in browser memory with zero bytes uploaded and zero AWS credentials required."
+        }
+      }
+    ]
+  }
+]
+</script>
   <meta property="og:image" content="https://leastproof.oriancy.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="LeastProof: Audit AWS IAM &amp; Terraform for least privilege in 10 seconds.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://leastproof.oriancy.com/og.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://leastproof.oriancy.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "How to Fix AWS IAM Wildcard Action & Resource (*:*) Policies",
+      "item": "https://leastproof.oriancy.com/fix-aws-iam-wildcard-action-resource.html"
+    }
+  ]
+}
+  </script>
 </head>
 <body data-initial-snippet="snippet-wildcard-vuln">
   <header class="site-header">

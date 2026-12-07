@@ -14,64 +14,101 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
-  [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "LeastProof AWS S3 Public Access & Encryption Terraform Checker",
-      "url": "https://leastproof.oriancy.com/aws-s3-public-bucket-terraform-checker.html",
-      "applicationCategory": "SecurityApplication",
-      "operatingSystem": "Any (Browser / Node.js >= 20)",
-      "description": "100% client-side, zero-upload Terraform (*.tf) AWS S3 security checker validating Public Access Block (TF006), SSE-KMS/AES256 encryption (TF008), versioning (TF017), Principal '*' policies (IAM005), and aws:SecureTransport TLS enforcement (IAM014).",
-      "offers": [
-        { "@type": "Offer", "name": "Free Browser S3 Checker", "price": "0", "priceCurrency": "USD" },
-        { "@type": "Offer", "name": "LeastProof Pro — Solo CLI", "price": "49", "priceCurrency": "USD" },
-        { "@type": "Offer", "name": "LeastProof Team — Org SOC 2 Pack", "price": "99", "priceCurrency": "USD" }
-      ],
-      "publisher": {
-        "@type": "Organization",
-        "name": "Oriancy",
-        "url": "https://oriancy.com/"
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "LeastProof AWS S3 Public Access & Encryption Terraform Checker",
+    "url": "https://leastproof.oriancy.com/aws-s3-public-bucket-terraform-checker.html",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Any (Browser / Node.js >= 20)",
+    "description": "100% client-side, zero-upload Terraform (*.tf) AWS S3 security checker validating Public Access Block (TF006), SSE-KMS/AES256 encryption (TF008), versioning (TF017), Principal '*' policies (IAM005), and aws:SecureTransport TLS enforcement (IAM014).",
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free Browser S3 Checker",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "LeastProof Pro — Solo CLI",
+        "price": "49",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "LeastProof Team — Org SOC 2 Pack",
+        "price": "99",
+        "priceCurrency": "USD"
       }
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "How does LeastProof detect S3 misconfigurations split across multiple Terraform files?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Drop multiple *.tf files at once and LeastProof correlates every aws_s3_bucket resource against aws_s3_bucket_public_access_block, aws_s3_bucket_server_side_encryption_configuration, aws_s3_bucket_versioning, and aws_s3_bucket_policy blocks across the entire module with zero bytes uploaded."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Which CIS AWS v5.0 and SOC 2 controls apply to AWS S3 buckets in Terraform?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "CIS AWS Foundations Benchmark v5.0 sections 2.1.1 (TLS / aws:SecureTransport and encryption), 2.1.3 (bucket versioning), and 2.1.4 (Block Public Access) map directly to SOC 2 Trust Services Criteria CC6.1, CC6.6, CC6.7, and A1.2, as well as ISO/IEC 27001:2022 A.5.15, A.8.13, A.8.20, and A.8.24."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Is my Terraform HCL sent to an API when checking S3 buckets here?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. The exact same deterministic engine bundled in leastproof-bundle.js runs locally inside your browser tab with zero network calls during scanning — verifiable in DevTools Network."
-          }
-        }
-      ]
+    ],
+    "publisher": {
+      "@type": "Organization",
+      "@id": "https://oriancy.com/#organization",
+      "name": "Oriancy",
+      "url": "https://oriancy.com/",
+      "logo": "https://oriancy.com/og.png"
     }
-  ]
-  </script>
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does LeastProof detect S3 misconfigurations split across multiple Terraform files?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Drop multiple *.tf files at once and LeastProof correlates every aws_s3_bucket resource against aws_s3_bucket_public_access_block, aws_s3_bucket_server_side_encryption_configuration, aws_s3_bucket_versioning, and aws_s3_bucket_policy blocks across the entire module with zero bytes uploaded."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which CIS AWS v5.0 and SOC 2 controls apply to AWS S3 buckets in Terraform?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "CIS AWS Foundations Benchmark v5.0 sections 2.1.1 (TLS / aws:SecureTransport and encryption), 2.1.3 (bucket versioning), and 2.1.4 (Block Public Access) map directly to SOC 2 Trust Services Criteria CC6.1, CC6.6, CC6.7, and A1.2, as well as ISO/IEC 27001:2022 A.5.15, A.8.13, A.8.20, and A.8.24."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is my Terraform HCL sent to an API when checking S3 buckets here?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. The exact same deterministic engine bundled in leastproof-bundle.js runs locally inside your browser tab with zero network calls during scanning — verifiable in DevTools Network."
+        }
+      }
+    ]
+  }
+]
+</script>
   <meta property="og:image" content="https://leastproof.oriancy.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="LeastProof: Audit AWS IAM &amp; Terraform for least privilege in 10 seconds.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://leastproof.oriancy.com/og.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://leastproof.oriancy.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Free AWS S3 Public Access & Encryption Terraform Checker — 0 Upload",
+      "item": "https://leastproof.oriancy.com/aws-s3-public-bucket-terraform-checker.html"
+    }
+  ]
+}
+  </script>
 </head>
 <body data-initial-snippet="snippet-s3-vulnerable">
   <header class="site-header">

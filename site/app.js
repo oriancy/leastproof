@@ -73,7 +73,38 @@
       `<span class="trust-pill">Public Exposures: <strong>${report.blastRadius.publicExposures}</strong></span>`,
       `<span class="trust-pill">Crypto / Logging Gaps: <strong>${report.blastRadius.encryptionOrLoggingGaps}</strong></span>`,
       `<span class="trust-pill">Files Scanned: <strong>${report.filesScanned}</strong> · Rules: <strong>${report.rulesEvaluated}</strong></span>`,
+      `<div style="flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;"><button type="button" class="btn btn-sm" id="lp-copy-pr-badge">Copy README Badge &amp; PR Security Summary</button><span id="lp-copy-pr-status" class="status-note" aria-live="polite"></span></div>`,
     ].join("");
+
+    const lpCopyBtn = document.getElementById("lp-copy-pr-badge");
+    const lpCopyStatus = document.getElementById("lp-copy-pr-status");
+    if (lpCopyBtn) {
+      lpCopyBtn.addEventListener("click", async () => {
+        const badgeColor = report.counts.CRITICAL === 0 && report.counts.HIGH === 0 ? "16a34a" : "d97706";
+        const badgeMsg = report.counts.CRITICAL === 0 ? "CIS%20AWS%20v5" : `${report.counts.CRITICAL}%20critical`;
+        const topFinding = report.findings[0]
+          ? `${report.findings[0].ruleId} — ${report.findings[0].title}`
+          : "0 issues detected across 36 AWS IAM & Terraform rules";
+        const md = [
+          `[![LeastProof IAM](https://img.shields.io/badge/LeastProof-${badgeMsg}-${badgeColor})](https://leastproof.oriancy.com?utm_source=github&utm_medium=readme_badge)`,
+          "",
+          `### LeastProof AWS IAM & Terraform Audit — Score ${report.score}/100 (Grade ${report.grade})`,
+          "| Severity | Count | Key Finding |",
+          "| --- | ---: | --- |",
+          `| Critical | ${report.counts.CRITICAL} | ${report.counts.CRITICAL > 0 ? topFinding : "No wildcard admin or escalation path detected"} |`,
+          `| High | ${report.counts.HIGH} | ${report.counts.HIGH > 0 && report.counts.CRITICAL === 0 ? topFinding : "—"} |`,
+          `| Medium / Low | ${report.counts.MEDIUM + report.counts.LOW} | ${report.filesScanned} file(s) · ${report.rulesEvaluated} rules evaluated locally |`,
+          "",
+          "*Audited 100% locally (0 bytes uploaded, 0 AWS credentials) with [LeastProof](https://leastproof.oriancy.com?utm_source=pr_comment) · [All 36 Rules (`IAM001–TF018`)](https://leastproof.oriancy.com/rules.html)*",
+        ].join("\n");
+        try {
+          await navigator.clipboard.writeText(md);
+          if (lpCopyStatus) lpCopyStatus.textContent = "Copied README badge & PR Security Summary Markdown to clipboard.";
+        } catch {
+          if (lpCopyStatus) lpCopyStatus.textContent = "Clipboard unavailable — check browser clipboard permissions.";
+        }
+      });
+    }
 
     if (report.findings.length === 0) {
       findingsEl.innerHTML = `<div class="card-alt"><span class="sev-badge sev-PASS">PASS · 0 FINDINGS</span><p style="margin:8px 0 0">Zero issues detected across all 36 AWS IAM &amp; Terraform rules (SOC 2 CC6.1 / CIS AWS v5.0 / ISO 27001 A.5.15–A.8.24).</p></div>`;

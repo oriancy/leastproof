@@ -4,38 +4,56 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LeastProof — Zero-Upload AWS IAM &amp; Terraform Security Auditor (SOC 2 CC6.1)</title>
-  <meta name="description" content="Audit AWS IAM JSON policies and Terraform (*.tf) for privilege escalation, wildcard *:*, open 0.0.0.0/0 ports, public S3/RDS, and SOC 2 CC6.1 / CIS AWS v5.0 gaps 100% locally in your browser. Zero uploads, zero AWS keys.">
+  <meta name="description" content="100% local, 0-upload AWS IAM JSON & Terraform (*.tf) least-privilege auditor. 36 rules, 0 AWS keys required, SOC 2 CC6.1 & CIS AWS v5.0 packs from $49." />
   <link rel="canonical" href="https://leastproof.oriancy.com/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "LeastProof",
-    "url": "https://leastproof.oriancy.com/",
-    "applicationCategory": "SecurityApplication",
-    "operatingSystem": "Any (Browser / Node.js >= 20)",
-    "description": "100% client-side, zero-upload AWS IAM JSON and Terraform (*.tf) least-privilege auditor with 36 deterministic rules (IAM001-IAM018 + TF001-TF018), remediation patch generator, SARIF 2.1.0, and SOC 2 CC6.1 / CIS AWS v5.0 auditor evidence pack.",
-    "offers": [
-      { "@type": "Offer", "name": "Free Browser Auditor", "price": "0", "priceCurrency": "USD" },
-      { "@type": "Offer", "name": "LeastProof Pro — Solo CLI", "price": "49", "priceCurrency": "USD" },
-      { "@type": "Offer", "name": "LeastProof Team — Org SOC 2 CC6.1 Pack", "price": "99", "priceCurrency": "USD" }
-    ],
-    "publisher": {
-      "@type": "Organization",
-      "name": "Oriancy",
-      "url": "https://oriancy.com/"
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "LeastProof",
+  "url": "https://leastproof.oriancy.com/",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Any (Browser / Node.js >= 20)",
+  "description": "100% client-side, zero-upload AWS IAM JSON and Terraform (*.tf) least-privilege auditor with 36 deterministic rules (IAM001-IAM018 + TF001-TF018), remediation patch generator, SARIF 2.1.0, and SOC 2 CC6.1 / CIS AWS v5.0 auditor evidence pack.",
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Free Browser Auditor",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    {
+      "@type": "Offer",
+      "name": "LeastProof Pro — Solo CLI",
+      "price": "49",
+      "priceCurrency": "USD"
+    },
+    {
+      "@type": "Offer",
+      "name": "LeastProof Team — Org SOC 2 CC6.1 Pack",
+      "price": "99",
+      "priceCurrency": "USD"
     }
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://oriancy.com/#organization",
+    "name": "Oriancy",
+    "url": "https://oriancy.com/",
+    "logo": "https://oriancy.com/og.png"
   }
-  </script>
+}
+</script>
   <meta property="og:image" content="https://leastproof.oriancy.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="LeastProof: Audit AWS IAM &amp; Terraform for least privilege in 10 seconds.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://leastproof.oriancy.com/og.png">
+  <link rel="alternate" type="application/rss+xml" title="LeastProof RSS Feed" href="https://leastproof.oriancy.com/rss.xml" />
 </head>
 <body>
   <header class="site-header">
@@ -437,6 +455,10 @@ Verdict: 0 wildcard *:* policies · 0 public S3/RDS/SG</pre>
         © 2026 Oriancy · <a href="https://oriancy.com/legal.html">Legal notice</a>
       </div>
       <div class="footer-links">
+          <a href="/rules.html">36 Rules Hub</a>
+          <a href="/leastproof-vs-aws-access-analyzer.html">vs AWS Access Analyzer</a>
+          <a href="/llms-full.txt">llms-full.txt</a>
+          <a href="/rss.xml">RSS</a>
         <a href="/aws-iam-policy-auditor.html">IAM Rules</a>
         <a href="/terraform-security-scanner.html">Terraform Rules</a>
         <a href="/aws-s3-public-bucket-terraform-checker.html">S3 Checker</a>
@@ -447,7 +469,8 @@ Verdict: 0 wildcard *:* policies · 0 public S3/RDS/SG</pre>
         <a href="/llms.txt">llms.txt</a>
       </div>
     </div>
-  </footer>
+        <div class="wrap"><div class="oriancy-suite-bridge" style="width:100%;margin-top:14px;padding-top:12px;border-top:1px solid var(--border,#e5e7eb);font-size:0.84rem;color:var(--ink-muted,#4b5563);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;"><strong>Oriancy Suite:</strong> <a href="https://oriancy.com/">Oriancy Hub</a> <a href="https://freshguard.oriancy.com/" rel="noopener">FreshGuard (Confluence)</a> <a href="https://dutyproof.oriancy.com/" rel="noopener">DutyProof (Jira SoD)</a> <a href="https://incidentproof.oriancy.com/" rel="noopener">IncidentProof (JSM DORA)</a> <a href="https://stackblueprint.oriancy.com/" rel="noopener">StackBlueprint (n8n)</a> <a href="https://ledgerandlaw.oriancy.com/" rel="noopener">Ledger &amp; Law</a></div></div>
+    </footer>
 
   <script src="/leastproof-bundle.js"></script>
   <script src="/app.js"></script>
