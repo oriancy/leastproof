@@ -155,6 +155,29 @@ test("Polar.sh license validation & activation (mocked HTTP, LSTP-* prefix, org 
   assert.equal(activated.activationId, "act_123");
   assert.equal(isWithinOfflineGrace(activated, activated.lastVerifiedAt + 1000), true);
   assert.equal(isWithinOfflineGrace(activated, activated.lastVerifiedAt + OFFLINE_GRACE_MS + 1000), false);
+
+  // DevSecOps Quartet ORIQ-* universal key accepted and validated
+  assert.equal(isValidKeyFormat("ORIQ-QUARTET-1234-EFGH"), true);
+  const quartetVal = await validatePolarLicense("ORIQ-QUARTET-1234-EFGH", undefined, async (_url, init) => {
+    const parsed = JSON.parse(init.body);
+    assert.equal(parsed.key, "ORIQ-QUARTET-1234-EFGH");
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return { status: "granted", expires_at: null };
+      },
+    };
+  });
+  assert.equal(quartetVal.valid, true);
+  const quartetAct = await activatePolarLicense("ORIQ-QUARTET-1234-EFGH", "ci-runner-02", async () => ({
+    ok: true,
+    status: 200,
+    async json() {
+      return { id: "act_oriq_lp", license_key: { status: "granted", expires_at: null } };
+    },
+  }));
+  assert.equal(quartetAct.activationId, "act_oriq_lp");
 });
 
 test("leastproof-cli runs rules and audits hardened vs vulnerable directory with 0 external deps", () => {

@@ -28,7 +28,7 @@ inputs:
     required: false
     default: ""
   license-key:
-    description: "Optional Polar.sh LeastProof Pro license key (LSTP-...) for SARIF, Markdown, CSV & Evidence Pack exports"
+    description: "Optional Polar.sh LeastProof Pro (LSTP-...) or DevSecOps Quartet (ORIQ-...) license key for SARIF, Markdown, CSV & Evidence Pack exports"
     required: false
     default: ""
 

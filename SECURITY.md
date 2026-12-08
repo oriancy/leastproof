@@ -20,7 +20,7 @@ LeastProof is engineered as a **100% local, zero-telemetry static analyzer** (36
 
 Please **do not** open a public GitHub issue for security vulnerabilities.
 
-1. Use **GitHub Private Vulnerability Reporting** (*Security → Advisories → Report a vulnerability*) on `sebastienborne42/leastproof`, **or**
+1. Use **GitHub Private Vulnerability Reporting** (*Security → Advisories → Report a vulnerability*) on `oriancy/leastproof`, **or**
 2. Email **support@oriancy.com** with subject `[SECURITY] LeastProof: <short summary>`.
 
 Include:

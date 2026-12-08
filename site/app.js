@@ -32,7 +32,7 @@
   const PREVIEW_LINE_LIMIT = 3;
   const POLAR_SOLO_URL = "https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ";
   const POLAR_TEAM_URL = "https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs";
-  const POLAR_QUARTET_URL = "https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y";
+  const POLAR_QUARTET_URL = "https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y?discount_code=FOUNDING";
 
   function slicePreviewLines(fullText, maxLines) {
     const allLines = String(fullText || "").split("\n");
@@ -340,7 +340,7 @@
     quartetA.className = "btn btn-inline";
     quartetA.href = POLAR_QUARTET_URL;
     quartetA.rel = "noopener";
-    quartetA.textContent = "All 4 DevSecOps Tools — $139";
+    quartetA.textContent = "All 4 DevSecOps Tools — $111.20 Founding (reg. $139)";
 
     actions.appendChild(soloA);
     actions.appendChild(teamA);

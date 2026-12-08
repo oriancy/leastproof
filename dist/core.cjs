@@ -2068,7 +2068,7 @@ ${hunks.join("\n\n")}
 }
 
 // src/engine/auditor.ts
-var LEASTPROOF_VERSION = "1.0.0";
+var LEASTPROOF_VERSION = "1.1.0";
 var SEVERITY_WEIGHT = {
   CRITICAL: 20,
   HIGH: 10,
@@ -2804,13 +2804,17 @@ function toSignedAuditJson(report) {
 var POLAR_ORGANIZATION_ID = "72a6eaf3-66b1-4f2a-aa01-a299d40b95db";
 var POLAR_API_BASE = "https://api.polar.sh/v1/customer-portal/license-keys";
 var LICENSE_PREFIX = "LSTP-";
+var QUARTET_LICENSE_PREFIX = "ORIQ-";
+var ACCEPTED_LICENSE_PREFIXES = [LICENSE_PREFIX, QUARTET_LICENSE_PREFIX];
 var OFFLINE_GRACE_MS = 14 * 24 * 60 * 60 * 1e3;
 function isActiveStatus(status) {
   return status === "granted" || status === "active";
 }
 function isValidKeyFormat(licenseKey) {
   const trimmed = licenseKey.trim();
-  return trimmed.startsWith(LICENSE_PREFIX) && trimmed.length >= 12;
+  return trimmed.length >= 12 && ACCEPTED_LICENSE_PREFIXES.some(
+    (prefix) => trimmed.toUpperCase().startsWith(prefix)
+  ) && /^(?:LSTP|ORIQ)-[A-Z0-9-]{6,}$/i.test(trimmed);
 }
 async function validatePolarLicense(licenseKey, activationId, fetchFn = fetch) {
   const trimmed = licenseKey.trim();
@@ -2818,7 +2822,7 @@ async function validatePolarLicense(licenseKey, activationId, fetchFn = fetch) {
     return {
       valid: false,
       statusCode: 400,
-      reason: `Invalid license key format. Expected prefix ${LICENSE_PREFIX}`
+      reason: `Invalid license key format. Expected prefix ${LICENSE_PREFIX} or ${QUARTET_LICENSE_PREFIX}`
     };
   }
   const payload = {
@@ -2856,7 +2860,9 @@ async function validatePolarLicense(licenseKey, activationId, fetchFn = fetch) {
 async function activatePolarLicense(licenseKey, label, fetchFn = fetch) {
   const trimmed = licenseKey.trim();
   if (!isValidKeyFormat(trimmed)) {
-    throw new Error(`Invalid license key format. Expected prefix ${LICENSE_PREFIX}`);
+    throw new Error(
+      `Invalid license key format. Expected prefix ${LICENSE_PREFIX} or ${QUARTET_LICENSE_PREFIX}`
+    );
   }
   const res = await fetchFn(`${POLAR_API_BASE}/activate`, {
     method: "POST",

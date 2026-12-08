@@ -198,3 +198,13 @@ LeastProof is a 100% client-side, zero-telemetry static security auditor and zer
 - `TF016` [TERRAFORM/MEDIUM] **CloudWatch Log Group missing kms_key_id encryption or retention_in_days** (SOC2: CC6.1/CC6.7/CC7.2; CIS: CIS 3.4) — aws_cloudwatch_log_group omits kms_key_id encryption or retention_in_days (unbounded storage and missing encryption control). Remediation: Set kms_key_id to a managed KMS key ARN and configure retention_in_days (e.g. 90 or 365). Ref: https://leastproof.oriancy.com/rules.html#TF016
 - `TF017` [TERRAFORM/MEDIUM] **S3 bucket missing versioning (aws_s3_bucket_versioning)** (SOC2: CC6.1/A1.2; CIS: CIS 2.1.3) — aws_s3_bucket lacks an aws_s3_bucket_versioning resource with status = 'Enabled', weakening ransomware and accidental-delete recovery. Remediation: Add aws_s3_bucket_versioning with versioning_configuration { status = 'Enabled' }. Ref: https://leastproof.oriancy.com/rules.html#TF017
 - `TF018` [TERRAFORM/LOW] **Lambda function with plaintext secret-like env vars or missing kms_key_arn** (SOC2: CC6.1/CC6.7; CIS: CIS 1.12) — aws_lambda_function defines environment variables without kms_key_arn encryption or embeds secret/token/password literals directly in environment.variables. Remediation: Encrypt Lambda environment variables with a customer-managed kms_key_arn and fetch secrets at runtime from AWS Secrets Manager. Ref: https://leastproof.oriancy.com/rules.html#TF018
+
+## Oriancy DevSecOps Quartet Bundle (v1.1.0)
+- **All 4 Zero-Upload Local Tools + Unified `ORIQ-*` License Key**:
+  - **ComplyProof** (`v1.0.1`, 84 AI detectors: 61 packages + 15 Docker images + 8 AI env vars) — `https://complyproof.oriancy.com/`
+  - **RunnerProof** (`v1.0.1`, 32 GitHub Actions rules `GHA001–GHA032`) — `https://runnerproof.oriancy.com/`
+  - **LeastProof** (`v1.0.1`, 36 AWS IAM & Terraform rules `IAM001–IAM018`, `TF001–TF018`) — `https://leastproof.oriancy.com/`
+  - **StackGuard** (`v0.3.1`, 74 static rules for MCP, n8n, Docker Compose, Caddy & Traefik) — `https://stackguard.oriancy.com/`
+- **Quartet Solo (Founding -20%)**: `$111.20` one-time with code `FOUNDING` (regular `$139`, 3 seats, 14-day money-back guarantee)
+- **Quartet Team**: `$249` one-time (15 seats, instant Polar.sh Merchant-of-Record VAT invoice)
+- **Direct `/go/*` Checkout Routes**: `/go/pro`, `/go/team` (or `/go/agency`), `/go/quartet` (applies `discount_code=FOUNDING`), `/go/quartet-team`, `/go/github`

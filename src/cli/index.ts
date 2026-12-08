@@ -153,7 +153,7 @@ function printHelp(): void {
       "",
       "Usage:",
       "  leastproof-cli audit <file-or-dir> [options]",
-      "  leastproof-cli activate <LSTP-LICENSE-KEY> [--label <machine-name>]",
+      "  leastproof-cli activate <LSTP-...|ORIQ-...> [--label <machine-name>]",
       "  leastproof-cli rules",
       "",
       "Options:",
@@ -187,7 +187,7 @@ async function main(): Promise<void> {
   if (cmd === "activate") {
     const key = args[1];
     if (!key) {
-      process.stderr.write("Error: missing license key. Usage: leastproof-cli activate LSTP-...\n");
+      process.stderr.write("Error: missing license key. Usage: leastproof-cli activate LSTP-... / ORIQ-...\n");
       process.exit(2);
     }
     const labelIdx = args.indexOf("--label");

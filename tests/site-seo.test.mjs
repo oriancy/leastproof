@@ -10,12 +10,15 @@ const QUARTET_TEAM = "https://buy.polar.sh/polar_cl_hnJpkutnVnBghDVEi8mMHl9kWItL
 
 function extractJsonLd(html) {
   const blocks = [];
-  const re = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
-  let m;
-  while ((m = re.exec(html)) !== null) {
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     const parsed = JSON.parse(m[1]);
-    if (Array.isArray(parsed)) blocks.push(...parsed);
-    else blocks.push(parsed);
+    if (Array.isArray(parsed["@graph"])) {
+      blocks.push(parsed, ...parsed["@graph"]);
+    } else if (Array.isArray(parsed)) {
+      blocks.push(...parsed);
+    } else {
+      blocks.push(parsed);
+    }
   }
   return blocks;
 }

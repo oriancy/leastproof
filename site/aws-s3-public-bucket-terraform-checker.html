@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Free AWS S3 Public Access &amp; Encryption Terraform Checker — 0 Upload | LeastProof</title>
+  <title>AWS S3 Public Bucket Terraform Checker | LeastProof</title>
   <meta name="description" content="Audit Terraform (*.tf) AWS S3 buckets locally in your browser for public-read ACLs, missing aws_s3_bucket_public_access_block, unencrypted SSE-KMS/AES256, disabled versioning, and missing aws:SecureTransport TLS conditions. Zero upload.">
   <link rel="canonical" href="https://leastproof.oriancy.com/aws-s3-public-bucket-terraform-checker.html">
   <meta property="og:type" content="website">
@@ -14,75 +14,180 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
-[
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "LeastProof AWS S3 Public Access & Encryption Terraform Checker",
-    "url": "https://leastproof.oriancy.com/aws-s3-public-bucket-terraform-checker.html",
-    "applicationCategory": "SecurityApplication",
-    "operatingSystem": "Any (Browser / Node.js >= 20)",
-    "description": "100% client-side, zero-upload Terraform (*.tf) AWS S3 security checker validating Public Access Block (TF006), SSE-KMS/AES256 encryption (TF008), versioning (TF017), Principal '*' policies (IAM005), and aws:SecureTransport TLS enforcement (IAM014).",
-    "offers": [
-      {
-        "@type": "Offer",
-        "name": "Free Browser S3 Checker",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      {
-        "@type": "Offer",
-        "name": "LeastProof Pro — Solo CLI",
-        "price": "49",
-        "priceCurrency": "USD"
-      },
-      {
-        "@type": "Offer",
-        "name": "LeastProof Team — Org SOC 2 Pack",
-        "price": "99",
-        "priceCurrency": "USD"
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "LeastProof AWS S3 Public Access & Encryption Terraform Checker",
+      "url": "https://leastproof.oriancy.com/aws-s3-public-bucket-terraform-checker.html",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any (Browser / Node.js >= 20)",
+      "description": "100% client-side, zero-upload Terraform (*.tf) AWS S3 security checker validating Public Access Block (TF006), SSE-KMS/AES256 encryption (TF008), versioning (TF017), Principal '*' policies (IAM005), and aws:SecureTransport TLS enforcement (IAM014).",
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Free Browser S3 Checker",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Pro — Solo CLI",
+          "price": "49",
+          "priceCurrency": "USD"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Team — Org SOC 2 Pack",
+          "price": "99",
+          "priceCurrency": "USD"
+        }
+      ],
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://oriancy.com/#organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/",
+        "logo": "https://oriancy.com/og.png"
       }
-    ],
-    "publisher": {
-      "@type": "Organization",
-      "@id": "https://oriancy.com/#organization",
-      "name": "Oriancy",
-      "url": "https://oriancy.com/",
-      "logo": "https://oriancy.com/og.png"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does LeastProof detect S3 misconfigurations split across multiple Terraform files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Drop multiple *.tf files at once and LeastProof correlates every aws_s3_bucket resource against aws_s3_bucket_public_access_block, aws_s3_bucket_server_side_encryption_configuration, aws_s3_bucket_versioning, and aws_s3_bucket_policy blocks across the entire module with zero bytes uploaded."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which CIS AWS v5.0 and SOC 2 controls apply to AWS S3 buckets in Terraform?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "CIS AWS Foundations Benchmark v5.0 sections 2.1.1 (TLS / aws:SecureTransport and encryption), 2.1.3 (bucket versioning), and 2.1.4 (Block Public Access) map directly to SOC 2 Trust Services Criteria CC6.1, CC6.6, CC6.7, and A1.2, as well as ISO/IEC 27001:2022 A.5.15, A.8.13, A.8.20, and A.8.24."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my Terraform HCL sent to an API when checking S3 buckets here?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The exact same deterministic engine bundled in leastproof-bundle.js runs locally inside your browser tab with zero network calls during scanning — verifiable in DevTools Network."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "LeastProof",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Cloud IAM & Terraform Security Scanner",
+      "operatingSystem": "Windows, macOS, Linux, Web",
+      "softwareVersion": "1.0.1",
+      "url": "https://leastproof.oriancy.com/",
+      "downloadUrl": "https://github.com/oriancy/leastproof/releases/latest",
+      "description": "100% local, zero-credential AWS IAM and Terraform HCL security auditor with 36 static rules (IAM001-IAM018, TF001-TF018), SARIF 2.1.0, and CIS AWS v5.0 / SOC 2 CC6.1 evidence packs.",
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://oriancy.com/#organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/",
+        "logo": "https://oriancy.com/og.png"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "LeastProof Free (MIT CLI & Action)",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://github.com/oriancy/leastproof"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Pro — Solo License (3 seats)",
+          "price": "49",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/pro"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Team — Org Pack (15 seats)",
+          "price": "99",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/team"
+        },
+        {
+          "@type": "Offer",
+          "name": "Oriancy DevSecOps Quartet Solo — Founding (-20%, reg. $139)",
+          "price": "111.20",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/quartet"
+        },
+        {
+          "@type": "Offer",
+          "name": "Oriancy DevSecOps Quartet Team (15 seats)",
+          "price": "249",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/quartet-team"
+        }
+      ]
+    },
+    {
+      "@type": "Product",
+      "name": "LeastProof Pro & Oriancy DevSecOps Quartet",
+      "description": "100% local, zero-credential AWS IAM and Terraform HCL security auditor with 36 static rules (IAM001-IAM018, TF001-TF018), SARIF 2.1.0, and CIS AWS v5.0 / SOC 2 CC6.1 evidence packs.",
+      "brand": {
+        "@type": "Brand",
+        "name": "Oriancy"
+      },
+      "url": "https://leastproof.oriancy.com/",
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "LeastProof Pro — Solo License (3 seats)",
+          "price": "49",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/pro"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Team — Org Pack (15 seats)",
+          "price": "99",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/team"
+        },
+        {
+          "@type": "Offer",
+          "name": "Oriancy DevSecOps Quartet Solo — Founding (-20%, reg. $139)",
+          "price": "111.20",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/quartet"
+        },
+        {
+          "@type": "Offer",
+          "name": "Oriancy DevSecOps Quartet Team (15 seats)",
+          "price": "249",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/quartet-team"
+        }
+      ]
     }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "How does LeastProof detect S3 misconfigurations split across multiple Terraform files?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Drop multiple *.tf files at once and LeastProof correlates every aws_s3_bucket resource against aws_s3_bucket_public_access_block, aws_s3_bucket_server_side_encryption_configuration, aws_s3_bucket_versioning, and aws_s3_bucket_policy blocks across the entire module with zero bytes uploaded."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Which CIS AWS v5.0 and SOC 2 controls apply to AWS S3 buckets in Terraform?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "CIS AWS Foundations Benchmark v5.0 sections 2.1.1 (TLS / aws:SecureTransport and encryption), 2.1.3 (bucket versioning), and 2.1.4 (Block Public Access) map directly to SOC 2 Trust Services Criteria CC6.1, CC6.6, CC6.7, and A1.2, as well as ISO/IEC 27001:2022 A.5.15, A.8.13, A.8.20, and A.8.24."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Is my Terraform HCL sent to an API when checking S3 buckets here?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No. The exact same deterministic engine bundled in leastproof-bundle.js runs locally inside your browser tab with zero network calls during scanning — verifiable in DevTools Network."
-        }
-      }
-    ]
-  }
-]
-</script>
+  ]
+}
+  </script>
   <meta property="og:image" content="https://leastproof.oriancy.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">

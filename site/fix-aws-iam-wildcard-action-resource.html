@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How to Fix AWS IAM Wildcard Action &amp; Resource (*:*) Policies | LeastProof</title>
+  <title>Fix AWS IAM Wildcard (*:*) Policies | LeastProof</title>
   <meta name="description" content="Fix AWS IAM Action: '*' on Resource: '*' (IAM001) and wildcard privilege-escalation policies (IAM004) with least-privilege JSON diffs and aws:SecureTransport conditions. Free 0-upload browser auditor included.">
   <link rel="canonical" href="https://leastproof.oriancy.com/fix-aws-iam-wildcard-action-resource.html">
   <meta property="og:type" content="article">
@@ -14,63 +14,168 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
-[
-  {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    "headline": "How to Fix AWS IAM Wildcard Action: '*' and Resource: '*' Policies (IAM001 / IAM004)",
-    "description": "Least-privilege AWS IAM remediation guide covering CIS AWS v5.0 1.16 and SOC 2 CC6.1 wildcard policy findings (IAM001, IAM002, IAM004) with before/after JSON diffs and an embedded 0-upload scanner.",
-    "url": "https://leastproof.oriancy.com/fix-aws-iam-wildcard-action-resource.html",
-    "mainEntityOfPage": "https://leastproof.oriancy.com/fix-aws-iam-wildcard-action-resource.html",
-    "datePublished": "2026-12-06",
-    "dateModified": "2026-12-07",
-    "proficiencyLevel": "Intermediate",
-    "dependencies": "AWS IAM JSON, Terraform HCL",
-    "author": {
-      "@type": "Organization",
-      "name": "Oriancy",
-      "url": "https://oriancy.com/"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "@id": "https://oriancy.com/#organization",
-      "name": "Oriancy",
-      "url": "https://oriancy.com/",
-      "logo": "https://oriancy.com/og.png"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Why does CIS AWS Foundations Benchmark v5.0 1.16 fail policies with Action: \"*\" and Resource: \"*\"?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "CIS AWS 1.16 prohibits customer-managed or inline IAM policies that grant full administrative privileges (*:*). Any compromised credential or application bug holding that policy gains unrestricted control over billing, KMS keys, IAM users, and production data across the entire AWS account."
-        }
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How to Fix AWS IAM Wildcard Action: '*' and Resource: '*' Policies (IAM001 / IAM004)",
+      "description": "Least-privilege AWS IAM remediation guide covering CIS AWS v5.0 1.16 and SOC 2 CC6.1 wildcard policy findings (IAM001, IAM002, IAM004) with before/after JSON diffs and an embedded 0-upload scanner.",
+      "url": "https://leastproof.oriancy.com/fix-aws-iam-wildcard-action-resource.html",
+      "mainEntityOfPage": "https://leastproof.oriancy.com/fix-aws-iam-wildcard-action-resource.html",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-07",
+      "proficiencyLevel": "Intermediate",
+      "dependencies": "AWS IAM JSON, Terraform HCL",
+      "author": {
+        "@type": "Organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/"
       },
-      {
-        "@type": "Question",
-        "name": "How do I refactor an IAM wildcard policy into least privilege without breaking production?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Replace Action: \"*\" with the exact service-level verbs your workload invokes (for example s3:GetObject and s3:ListBucket), narrow Resource to explicit bucket or key ARNs, add guard conditions like aws:SecureTransport: \"true\", and validate the refactored policy in staging or via IAM Access Analyzer."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Does LeastProof send my private IAM policy JSON to a backend API?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No. All 36 IAM and Terraform rules run inside leastproof-bundle.js directly in browser memory with zero bytes uploaded and zero AWS credentials required."
-        }
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://oriancy.com/#organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/",
+        "logo": "https://oriancy.com/og.png"
       }
-    ]
-  }
-]
-</script>
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does CIS AWS Foundations Benchmark v5.0 1.16 fail policies with Action: \"*\" and Resource: \"*\"?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "CIS AWS 1.16 prohibits customer-managed or inline IAM policies that grant full administrative privileges (*:*). Any compromised credential or application bug holding that policy gains unrestricted control over billing, KMS keys, IAM users, and production data across the entire AWS account."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I refactor an IAM wildcard policy into least privilege without breaking production?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Replace Action: \"*\" with the exact service-level verbs your workload invokes (for example s3:GetObject and s3:ListBucket), narrow Resource to explicit bucket or key ARNs, add guard conditions like aws:SecureTransport: \"true\", and validate the refactored policy in staging or via IAM Access Analyzer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does LeastProof send my private IAM policy JSON to a backend API?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. All 36 IAM and Terraform rules run inside leastproof-bundle.js directly in browser memory with zero bytes uploaded and zero AWS credentials required."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "LeastProof",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Cloud IAM & Terraform Security Scanner",
+      "operatingSystem": "Windows, macOS, Linux, Web",
+      "softwareVersion": "1.0.1",
+      "url": "https://leastproof.oriancy.com/",
+      "downloadUrl": "https://github.com/oriancy/leastproof/releases/latest",
+      "description": "100% local, zero-credential AWS IAM and Terraform HCL security auditor with 36 static rules (IAM001-IAM018, TF001-TF018), SARIF 2.1.0, and CIS AWS v5.0 / SOC 2 CC6.1 evidence packs.",
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://oriancy.com/#organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/",
+        "logo": "https://oriancy.com/og.png"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "LeastProof Free (MIT CLI & Action)",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://github.com/oriancy/leastproof"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Pro — Solo License (3 seats)",
+          "price": "49",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/pro"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Team — Org Pack (15 seats)",
+          "price": "99",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/team"
+        },
+        {
+          "@type": "Offer",
+          "name": "Oriancy DevSecOps Quartet Solo — Founding (-20%, reg. $139)",
+          "price": "111.20",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/quartet"
+        },
+        {
+          "@type": "Offer",
+          "name": "Oriancy DevSecOps Quartet Team (15 seats)",
+          "price": "249",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/quartet-team"
+        }
+      ]
+    },
+    {
+      "@type": "Product",
+      "name": "LeastProof Pro & Oriancy DevSecOps Quartet",
+      "description": "100% local, zero-credential AWS IAM and Terraform HCL security auditor with 36 static rules (IAM001-IAM018, TF001-TF018), SARIF 2.1.0, and CIS AWS v5.0 / SOC 2 CC6.1 evidence packs.",
+      "brand": {
+        "@type": "Brand",
+        "name": "Oriancy"
+      },
+      "url": "https://leastproof.oriancy.com/",
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "LeastProof Pro — Solo License (3 seats)",
+          "price": "49",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/pro"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Team — Org Pack (15 seats)",
+          "price": "99",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/team"
+        },
+        {
+          "@type": "Offer",
+          "name": "Oriancy DevSecOps Quartet Solo — Founding (-20%, reg. $139)",
+          "price": "111.20",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/quartet"
+        },
+        {
+          "@type": "Offer",
+          "name": "Oriancy DevSecOps Quartet Team (15 seats)",
+          "price": "249",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/quartet-team"
+        }
+      ]
+    }
+  ]
+}
+  </script>
   <meta property="og:image" content="https://leastproof.oriancy.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -358,7 +463,7 @@
       <div class="quartet-grid">
         <a class="quartet-item" href="https://stackguard.oriancy.com/" rel="noopener">
           <strong>StackGuard</strong>
-          <span>MCP, n8n, Docker Compose, Caddy &amp; Traefik local security scanner (72 rules).</span>
+          <span>MCP, n8n, Docker Compose, Caddy &amp; Traefik local security scanner (74 rules, v0.3.1).</span>
         </a>
         <a class="quartet-item" href="https://complyproof.oriancy.com/" rel="noopener">
           <strong>ComplyProof</strong>
@@ -372,7 +477,7 @@
       <div class="quartet-bundle">
         <span><strong>DevSecOps Quartet Bundle</strong> — All 4 local CLIs &amp; auditor packs on one-time Polar licenses · <a href="https://oriancy.com/" rel="noopener">oriancy.com</a></span>
         <div class="quartet-actions">
-          <a class="quartet-cta quartet-cta-primary" href="https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y" rel="noopener">Solo $139 · Save $47</a>
+          <a class="quartet-cta quartet-cta-primary" href="https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y?discount_code=FOUNDING" rel="noopener">Solo $111.20 Founding (-20% · reg. $139)</a>
           <a class="quartet-cta quartet-cta-green" href="https://buy.polar.sh/polar_cl_hnJpkutnVnBghDVEi8mMHl9kWItLkTCf6kN440UiWh1" rel="noopener">Team $249 · Save $147</a>
         </div>
       </div>

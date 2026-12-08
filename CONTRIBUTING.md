@@ -11,7 +11,7 @@ Thank you for helping make local-first DevSecOps auditing more accurate and veri
 ## Local Development
 
 ```bash
-git clone https://github.com/sebastienborne42/leastproof.git
+git clone https://github.com/oriancy/leastproof.git
 cd leastproof
 npm ci
 npm run typecheck

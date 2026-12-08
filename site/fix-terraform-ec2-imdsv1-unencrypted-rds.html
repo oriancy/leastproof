@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How to Fix Terraform EC2 IMDSv1 &amp; Unencrypted RDS / EBS / KMS | LeastProof</title>
+  <title>Fix Terraform IMDSv1 &amp; Unencrypted RDS | LeastProof</title>
   <meta name="description" content="Enforce EC2 IMDSv2 (http_tokens = 'required', TF009), RDS KMS encryption (TF007), EBS encryption (TF010), KMS key rotation (TF011), and multi-region CloudTrail (TF012) in Terraform. Free 0-upload browser auditor included.">
   <link rel="canonical" href="https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html">
   <meta property="og:type" content="article">
@@ -14,63 +14,168 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">
-[
-  {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    "headline": "How to Fix Terraform EC2 IMDSv1, Unencrypted RDS/EBS, KMS Rotation, and CloudTrail (TF007–TF012)",
-    "description": "Terraform encryption and metadata hardening guide covering TF007 (RDS encryption), TF009 (EC2 IMDSv2 http_tokens = required), TF010 (EBS encryption), TF011 (KMS rotation), and TF012 (CloudTrail) with a 0-upload scanner.",
-    "url": "https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html",
-    "mainEntityOfPage": "https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html",
-    "datePublished": "2026-12-06",
-    "dateModified": "2026-12-07",
-    "proficiencyLevel": "Intermediate",
-    "dependencies": "Terraform HCL, AWS EC2, RDS, KMS, CloudTrail",
-    "author": {
-      "@type": "Organization",
-      "name": "Oriancy",
-      "url": "https://oriancy.com/"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "@id": "https://oriancy.com/#organization",
-      "name": "Oriancy",
-      "url": "https://oriancy.com/",
-      "logo": "https://oriancy.com/og.png"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Why must EC2 instances set http_tokens = \"required\" in Terraform?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "IMDSv1 (http_tokens = \"optional\") answers unauthenticated HTTP GET requests to 169.254.169.254, allowing any SSRF vulnerability in an application or reverse proxy to steal the EC2 instance's IAM role credentials. Setting http_tokens = \"required\" enforces IMDSv2 session tokens (CIS AWS v5.0 5.6)."
-        }
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How to Fix Terraform EC2 IMDSv1, Unencrypted RDS/EBS, KMS Rotation, and CloudTrail (TF007–TF012)",
+      "description": "Terraform encryption and metadata hardening guide covering TF007 (RDS encryption), TF009 (EC2 IMDSv2 http_tokens = required), TF010 (EBS encryption), TF011 (KMS rotation), and TF012 (CloudTrail) with a 0-upload scanner.",
+      "url": "https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html",
+      "mainEntityOfPage": "https://leastproof.oriancy.com/fix-terraform-ec2-imdsv1-unencrypted-rds.html",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-07",
+      "proficiencyLevel": "Intermediate",
+      "dependencies": "Terraform HCL, AWS EC2, RDS, KMS, CloudTrail",
+      "author": {
+        "@type": "Organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/"
       },
-      {
-        "@type": "Question",
-        "name": "Can I enable storage_encrypted = true on an existing unencrypted AWS RDS instance in-place?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No—changing storage_encrypted from false to true forces Terraform to replace the RDS instance. For existing production databases, take a snapshot, copy the snapshot with KMS encryption enabled, restore into a new encrypted instance, and cut over traffic."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Why do CIS AWS v5.0 and SOC 2 require KMS enable_key_rotation = true and CloudTrail log file validation?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "CIS AWS v5.0 3.6 requires annual symmetric KMS key rotation to limit cryptographic blast radius, while CIS 3.1/3.2 and SOC 2 CC7.2 require multi-region CloudTrail with enable_log_file_validation = true so auditors can detect log tampering."
-        }
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://oriancy.com/#organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/",
+        "logo": "https://oriancy.com/og.png"
       }
-    ]
-  }
-]
-</script>
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why must EC2 instances set http_tokens = \"required\" in Terraform?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "IMDSv1 (http_tokens = \"optional\") answers unauthenticated HTTP GET requests to 169.254.169.254, allowing any SSRF vulnerability in an application or reverse proxy to steal the EC2 instance's IAM role credentials. Setting http_tokens = \"required\" enforces IMDSv2 session tokens (CIS AWS v5.0 5.6)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I enable storage_encrypted = true on an existing unencrypted AWS RDS instance in-place?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No—changing storage_encrypted from false to true forces Terraform to replace the RDS instance. For existing production databases, take a snapshot, copy the snapshot with KMS encryption enabled, restore into a new encrypted instance, and cut over traffic."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do CIS AWS v5.0 and SOC 2 require KMS enable_key_rotation = true and CloudTrail log file validation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "CIS AWS v5.0 3.6 requires annual symmetric KMS key rotation to limit cryptographic blast radius, while CIS 3.1/3.2 and SOC 2 CC7.2 require multi-region CloudTrail with enable_log_file_validation = true so auditors can detect log tampering."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "LeastProof",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Cloud IAM & Terraform Security Scanner",
+      "operatingSystem": "Windows, macOS, Linux, Web",
+      "softwareVersion": "1.0.1",
+      "url": "https://leastproof.oriancy.com/",
+      "downloadUrl": "https://github.com/oriancy/leastproof/releases/latest",
+      "description": "100% local, zero-credential AWS IAM and Terraform HCL security auditor with 36 static rules (IAM001-IAM018, TF001-TF018), SARIF 2.1.0, and CIS AWS v5.0 / SOC 2 CC6.1 evidence packs.",
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://oriancy.com/#organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/",
+        "logo": "https://oriancy.com/og.png"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "LeastProof Free (MIT CLI & Action)",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://github.com/oriancy/leastproof"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Pro — Solo License (3 seats)",
+          "price": "49",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/pro"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Team — Org Pack (15 seats)",
+          "price": "99",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/team"
+        },
+        {
+          "@type": "Offer",
+          "name": "Oriancy DevSecOps Quartet Solo — Founding (-20%, reg. $139)",
+          "price": "111.20",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/quartet"
+        },
+        {
+          "@type": "Offer",
+          "name": "Oriancy DevSecOps Quartet Team (15 seats)",
+          "price": "249",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/quartet-team"
+        }
+      ]
+    },
+    {
+      "@type": "Product",
+      "name": "LeastProof Pro & Oriancy DevSecOps Quartet",
+      "description": "100% local, zero-credential AWS IAM and Terraform HCL security auditor with 36 static rules (IAM001-IAM018, TF001-TF018), SARIF 2.1.0, and CIS AWS v5.0 / SOC 2 CC6.1 evidence packs.",
+      "brand": {
+        "@type": "Brand",
+        "name": "Oriancy"
+      },
+      "url": "https://leastproof.oriancy.com/",
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "LeastProof Pro — Solo License (3 seats)",
+          "price": "49",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/pro"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Team — Org Pack (15 seats)",
+          "price": "99",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/team"
+        },
+        {
+          "@type": "Offer",
+          "name": "Oriancy DevSecOps Quartet Solo — Founding (-20%, reg. $139)",
+          "price": "111.20",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/quartet"
+        },
+        {
+          "@type": "Offer",
+          "name": "Oriancy DevSecOps Quartet Team (15 seats)",
+          "price": "249",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/quartet-team"
+        }
+      ]
+    }
+  ]
+}
+  </script>
   <meta property="og:image" content="https://leastproof.oriancy.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -389,7 +494,7 @@ resource "aws_db_instance" "orders" {
       <div class="quartet-grid">
         <a class="quartet-item" href="https://stackguard.oriancy.com/" rel="noopener">
           <strong>StackGuard</strong>
-          <span>MCP, n8n, Docker Compose, Caddy &amp; Traefik local security scanner (72 rules).</span>
+          <span>MCP, n8n, Docker Compose, Caddy &amp; Traefik local security scanner (74 rules, v0.3.1).</span>
         </a>
         <a class="quartet-item" href="https://complyproof.oriancy.com/" rel="noopener">
           <strong>ComplyProof</strong>
@@ -403,7 +508,7 @@ resource "aws_db_instance" "orders" {
       <div class="quartet-bundle">
         <span><strong>DevSecOps Quartet Bundle</strong> — All 4 local CLIs &amp; auditor packs on one-time Polar licenses · <a href="https://oriancy.com/" rel="noopener">oriancy.com</a></span>
         <div class="quartet-actions">
-          <a class="quartet-cta quartet-cta-primary" href="https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y" rel="noopener">Solo $139 · Save $47</a>
+          <a class="quartet-cta quartet-cta-primary" href="https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y?discount_code=FOUNDING" rel="noopener">Solo $111.20 Founding (-20% · reg. $139)</a>
           <a class="quartet-cta quartet-cta-green" href="https://buy.polar.sh/polar_cl_hnJpkutnVnBghDVEi8mMHl9kWItLkTCf6kN440UiWh1" rel="noopener">Team $249 · Save $147</a>
         </div>
       </div>
