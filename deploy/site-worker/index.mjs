@@ -22,6 +22,7 @@ const GO_REDIRECTS = {
 };
 
 const PERM_REDIRECTS = {
+  "/checker": "/checker.html",
   "/rules": "/rules.html",
   "/vs": "/leastproof-vs-aws-access-analyzer.html"
 };

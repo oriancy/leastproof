@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS IAM Policy Wildcard &amp; Privilege Escalation Checker (0 Upload) — LeastProof</title>
+  <meta name="description" content="Free 100% client-side AWS IAM JSON & Terraform HCL wildcard and privilege-escalation checker. Score /100 across 10 critical IAM checks with line-by-line least-privilege fixes. 0 egress, 0 login." />
+  <link rel="canonical" href="https://leastproof.oriancy.com/checker.html">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .checker-file-pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 3px 8px;
+    }
+    .checker-error {
+      border: 1px solid #e4b6af;
+      background: var(--crimson-bg);
+      color: var(--crimson);
+      border-radius: 4px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+    .score-pass { color: var(--green); }
+    .score-harden { color: var(--navy); }
+    .score-high { color: var(--amber); }
+    .score-crit { color: var(--crimson); }
+    .metric-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .check-matrix {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+    .check-pill-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+    .check-pill-id {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.76rem;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+    .check-pill-title {
+      color: var(--ink);
+      min-width: 0;
+    }
+    .checker-excerpt {
+      margin: 6px 0;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+    }
+    .checker-fix {
+      margin: 6px 0 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+    }
+    .ci-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .ci-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 14px;
+      min-width: 0;
+    }
+    .ci-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ci-panel-head strong {
+      font-size: 0.88rem;
+    }
+    .btn-copy-sm {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 14px 16px;
+    }
+    .faq-item h3 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+    }
+    .faq-item p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "LeastProof AWS IAM Policy Wildcard & Privilege Escalation Checker",
+      "url": "https://leastproof.oriancy.com/checker.html",
+      "applicationCategory": "SecurityApplication",
+      "applicationSubCategory": "AWS IAM & Terraform Static Policy Checker",
+      "operatingSystem": "Any (Web Browser — 100% Client-Side)",
+      "browserRequirements": "Requires JavaScript. Zero network egress during analysis.",
+      "softwareVersion": "1.1.0",
+      "isAccessibleForFree": true,
+      "description": "100% local browser AWS IAM JSON and Terraform HCL wildcard and privilege-escalation checker. Audits 10 critical IAM risks including Action *, Resource * on write actions, iam:PassRole, CreatePolicyVersion, AttachUserPolicy, sts:AssumeRole, s3:*, kms:*, secretsmanager:*, NotAction/NotResource, Principal *, and service:* wildcards with 0 bytes uploaded.",
+      "featureList": [
+        "100% client-side browser analysis with zero network egress and zero login",
+        "Supports AWS IAM JSON policies and Terraform HCL (aws_iam_policy_document, heredoc JSON, jsonencode)",
+        "10 deterministic IAM wildcard and privilege-escalation checks with 0-100 least-privilege score",
+        "Exact line numbers and copy-paste least-privilege remediation snippets",
+        "CLI and GitHub Action parity via npx leastproof@1.1.0 and oriancy/leastproof@v1"
+      ],
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://oriancy.com/#organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/",
+        "logo": "https://oriancy.com/og.png"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Browser IAM Checker & MIT CLI",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/checker.html"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Pro — Solo License (3 seats)",
+          "price": "49",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/pro"
+        },
+        {
+          "@type": "Offer",
+          "name": "LeastProof Team — Org Pack (15 seats)",
+          "price": "99",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://leastproof.oriancy.com/go/team"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does this AWS IAM Policy Checker upload my IAM JSON or Terraform code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The checker runs 100% locally inside your browser via a static JavaScript file (/checker.js) with zero backend API calls, zero login, and zero AWS credentials. You can verify 0 bytes sent in browser DevTools Network."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which AWS IAM privilege-escalation and wildcard flaws are detected?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It checks 10 critical IAM risks: full wildcard Action * or *:*, Resource * on write/admin actions, unrestricted iam:PassRole, direct IAM escalation actions (iam:CreatePolicyVersion, iam:AttachUserPolicy, iam:PutRolePolicy), unscoped sts:AssumeRole, s3:* on *, kms:* or secretsmanager:* on *, Allow with NotAction or NotResource, public cross-account trust Principal *, and wildcard service suffixes such as ec2:* and iam:*."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I paste Terraform HCL as well as raw AWS IAM JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The local parser automatically detects raw AWS IAM JSON documents as well as Terraform HCL blocks including data aws_iam_policy_document statements, heredoc JSON policies (<<EOF), and jsonencode() policy definitions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I automate these IAM checks in CI/CD or across a full Terraform repository?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run npx leastproof@1.1.0 audit . locally or add uses: oriancy/leastproof@v1 in GitHub Actions to run all 36 IAM and Terraform rules with SARIF 2.1.0 output and zero AWS keys."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AWS IAM Policy Wildcard &amp; Privilege Escalation Checker — 0 Upload">
+  <meta property="og:description" content="Paste AWS IAM JSON or Terraform HCL for an instant 100% client-side wildcard & privilege-escalation score (/100) with line-by-line least-privilege fixes.">
+  <meta property="og:url" content="https://leastproof.oriancy.com/checker.html">
+  <meta property="og:image" content="https://leastproof.oriancy.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="LeastProof AWS IAM Policy Wildcard &amp; Privilege Escalation Checker">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AWS IAM Policy Wildcard &amp; Privilege Escalation Checker — 0 Upload">
+  <meta name="twitter:description" content="100% browser-local AWS IAM JSON & Terraform HCL checker. 10 critical IAM checks, /100 score, 0 egress.">
+  <meta name="twitter:image" content="https://leastproof.oriancy.com/og.png">
+  <link rel="alternate" type="application/rss+xml" title="LeastProof RSS Feed" href="https://leastproof.oriancy.com/rss.xml" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="LeastProof logo" width="28" height="28">
+        <span>LeastProof</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="/">Scanner (36 Rules)</a>
+        <a href="/checker.html" aria-current="page">IAM Checker</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules (18)</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules (18)</a>
+        <a href="/rules.html">Rules Hub</a>
+        <a href="https://github.com/oriancy/leastproof" rel="noopener">GitHub (MIT)</a>
+        <a href="/support.html">Support</a>
+      </nav>
+      <a class="header-pro-cta" href="/go/pro">Pro $49</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="kicker">100% Local Browser Tool · 0 Bytes Uploaded · 0 Login · 0 AWS Keys</span>
+    <h1>AWS IAM Policy Wildcard &amp; Privilege Escalation Checker</h1>
+    <p class="lead">
+      Paste any AWS IAM JSON policy or Terraform (<code>*.tf</code>) HCL block to audit <strong>10 critical wildcard and privilege-escalation risks</strong> — including <code>Action: "*"</code>, unrestricted <code>iam:PassRole</code>, <code>iam:CreatePolicyVersion</code>, <code>Principal: "*"</code>, and <code>NotAction</code> bypasses — strictly inside your browser with zero network egress.
+    </p>
+
+    <div class="trust-bar" role="list">
+      <span class="trust-pill" role="listitem">10 Critical IAM Escalation Checks</span>
+      <span class="trust-pill" role="listitem">AWS IAM JSON + Terraform HCL</span>
+      <span class="trust-pill" role="listitem">0 Bytes Sent (Verify in DevTools)</span>
+      <span class="trust-pill" role="listitem">Score /100 + Line-by-Line Fixes</span>
+    </div>
+
+    <section id="checker-tool" class="card" aria-label="IAM Policy Wildcard and Privilege Escalation Checker">
+      <div class="scanner-controls">
+        <strong>1. Load a 1-Click Sample or Paste IAM JSON / Terraform HCL</strong>
+        <span id="checker-file-label" class="checker-file-pill">over-privileged-iam-policy.json</span>
+      </div>
+
+      <div class="btn-row" role="group" aria-label="Sample IAM policies">
+        <button type="button" class="btn" data-checker-sample="iam-json">Load over-privileged AWS IAM JSON</button>
+        <button type="button" class="btn" data-checker-sample="terraform-hcl">Load wildcard Terraform HCL</button>
+        <button type="button" class="btn" data-checker-sample="least-privilege">Load least-privilege policy</button>
+      </div>
+
+      <label for="checker-input" class="sr-only" style="position:absolute;left:-9999px">AWS IAM JSON policy or Terraform HCL input</label>
+      <textarea
+        id="checker-input"
+        class="code-input"
+        spellcheck="false"
+        rows="16"
+        placeholder='Paste an AWS IAM JSON policy ({"Version":"2012-10-17","Statement":[...]}) or Terraform HCL (data "aws_iam_policy_document" / heredoc / jsonencode)...'
+      ></textarea>
+
+      <div class="btn-row">
+        <button id="checker-run" type="button" class="btn btn-primary">Run 10-Check IAM Audit (0 Upload)</button>
+        <button id="checker-clear" type="button" class="btn">Clear</button>
+        <a class="btn" href="/">Open Full 36-Rule Scanner &rarr;</a>
+      </div>
+      <p id="checker-status" class="hero-polar-note" role="status" aria-live="polite" style="margin-bottom:0"></p>
+    </section>
+
+    <div id="checker-error" class="checker-error" role="alert" hidden></div>
+
+    <section id="checker-results" class="card" aria-live="polite" aria-label="IAM Audit Score and Findings">
+      <h2 style="margin-top:0">2. Least-Privilege Score &amp; Line-by-Line Findings</h2>
+      <div id="checker-summary" class="summary-grid"></div>
+      <h3>10-Point Critical IAM Check Matrix</h3>
+      <div id="checker-matrix" class="check-matrix"></div>
+      <h3>Findings &amp; Concrete Least-Privilege Remediations</h3>
+      <div id="checker-findings" class="finding-list"></div>
+    </section>
+
+    <section class="card" aria-label="Automate in CLI and GitHub Actions">
+      <h2 style="margin-top:0">3. Automate Across Your Entire Repo (CLI &amp; GitHub Actions)</h2>
+      <p class="lead" style="margin-bottom:12px">
+        Run all <strong>36 deterministic IAM + Terraform rules</strong> locally or block wildcard IAM escalations on every pull request with zero AWS credentials and native SARIF 2.1.0 output.
+      </p>
+
+      <div class="ci-grid">
+        <div class="ci-panel">
+          <div class="ci-panel-head">
+            <strong>Zero-Dependency Local CLI (MIT)</strong>
+            <button type="button" class="btn btn-copy-sm" data-copy-target="snippet-cli">Copy</button>
+          </div>
+          <pre id="snippet-cli" class="code-block">npx leastproof@1.1.0 audit .
+# SARIF 2.1.0 output for GitHub Code Scanning:
+npx leastproof@1.1.0 audit . --format sarif --out leastproof.sarif</pre>
+        </div>
+
+        <div class="ci-panel">
+          <div class="ci-panel-head">
+            <strong>GitHub Actions PR Gate (0 AWS Keys)</strong>
+            <button type="button" class="btn btn-copy-sm" data-copy-target="snippet-gha">Copy</button>
+          </div>
+          <pre id="snippet-gha" class="code-block">- name: Audit AWS IAM &amp; Terraform
+  uses: oriancy/leastproof@v1
+  with:
+    path: "."
+    fail-on: high
+    sarif-file: leastproof.sarif</pre>
+        </div>
+      </div>
+
+      <div class="card-alt" style="margin-top:16px">
+        <h3 style="margin-top:0">Need Auditor-Ready SOC 2 CC6.1 &amp; CIS AWS v5.0 Evidence Packs?</h3>
+        <p style="margin:0 0 12px;color:var(--ink-muted);font-size:0.92rem">
+          Upgrade once — zero SaaS lock-in, zero recurring subscription. Instant Polar.sh Merchant-of-Record VAT invoice + <strong>14-day money-back guarantee</strong>.
+        </p>
+        <div class="btn-row" style="margin:0">
+          <a class="btn btn-primary" href="/go/pro" rel="noopener">Get LeastProof Pro Solo — $49 one-time (3 seats)</a>
+          <a class="btn btn-green" href="/go/team" rel="noopener">Get LeastProof Team Pack — $99 one-time (15 seats)</a>
+          <a class="btn" href="/rules.html">Browse All 36 Rules</a>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="10 Critical AWS IAM Checks Reference">
+      <h2>The 10 Critical IAM Wildcard &amp; Escalation Checks</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Severity</th>
+              <th>Pattern Detected (JSON &amp; Terraform HCL)</th>
+              <th>Least-Privilege Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="/rules/iam001.html"><code>IAM001</code></a></td>
+              <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+              <td>Full admin wildcard <code>Action: "*"</code> or <code>*:*</code></td>
+              <td>Replace with explicit <code>service:Action</code> allowlist + exact ARNs.</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam002.html"><code>IAM002</code></a></td>
+              <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+              <td><code>Resource: "*"</code> paired with write, mutate, or delete actions</td>
+              <td>Scope <code>Resource</code> to exact account/region/prefix ARNs or resource tags.</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam003.html"><code>IAM003</code></a></td>
+              <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+              <td>Unrestricted <code>iam:PassRole</code> on <code>*</code> or without <code>iam:PassedToService</code></td>
+              <td>Pin target role ARN + add <code>StringEquals: {"iam:PassedToService": "..."}</code>.</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam004.html"><code>IAM004</code></a></td>
+              <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+              <td>Direct escalation: <code>iam:CreatePolicyVersion</code>, <code>AttachUserPolicy</code>, <code>PutRolePolicy</code></td>
+              <td>Remove from workload roles or enforce <code>iam:PermissionsBoundary</code>.</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam007.html"><code>IAM007</code></a></td>
+              <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+              <td><code>sts:AssumeRole</code> without scoped role ARN or <code>Condition</code> guard</td>
+              <td>Pin target role ARN + enforce <code>sts:ExternalId</code>, <code>aws:PrincipalOrgID</code>, or MFA.</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam002.html"><code>IAM002</code></a></td>
+              <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+              <td><code>s3:*</code> wildcard on <code>Resource: "*"</code></td>
+              <td>Grant explicit <code>s3:GetObject</code> / <code>s3:PutObject</code> on exact bucket ARN + TLS.</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam012.html"><code>IAM012</code></a></td>
+              <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+              <td><code>kms:*</code> / <code>secretsmanager:*</code> (or decrypt/read) on <code>Resource: "*"</code></td>
+              <td>Pin specific KMS CMK ARNs and Secrets Manager secret prefix ARNs.</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam008.html"><code>IAM008</code></a></td>
+              <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+              <td><code>Effect: Allow</code> combined with <code>NotAction</code> or <code>NotResource</code></td>
+              <td>Use explicit allowlists, or restrict <code>NotAction</code> to <code>Effect: Deny</code> guardrails.</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam005.html"><code>IAM005</code></a></td>
+              <td><span class="sev-badge sev-CRITICAL">CRITICAL</span></td>
+              <td>Cross-account / public trust policy with <code>Principal: "*"</code></td>
+              <td>Specify exact AWS account/role ARNs or enforce <code>aws:PrincipalOrgID</code>.</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam002.html"><code>IAM002</code></a></td>
+              <td><span class="sev-badge sev-HIGH">HIGH</span></td>
+              <td>Wildcard service suffixes such as <code>ec2:*</code>, <code>iam:*</code>, <code>lambda:*</code></td>
+              <td>Enumerate exact API verbs required by the workload.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-label="Frequently Asked Questions">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>Does this AWS IAM Policy Checker upload my IAM JSON or Terraform code?</h3>
+          <p>No. Every check executes locally inside your browser using static JavaScript (<code>/checker.js</code>). Zero bytes leave your machine, no login is required, and no AWS credentials are ever requested.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Which AWS IAM privilege-escalation and wildcard flaws are detected?</h3>
+          <p>It detects 10 critical IAM flaws: full <code>Action: "*"</code> / <code>*:*</code>, <code>Resource: "*"</code> on write/admin actions, unrestricted <code>iam:PassRole</code>, direct IAM escalation actions (<code>CreatePolicyVersion</code>, <code>AttachUserPolicy</code>, <code>PutRolePolicy</code>), unguarded <code>sts:AssumeRole</code>, <code>s3:*</code> on <code>*</code>, <code>kms:*</code> / <code>secretsmanager:*</code> on <code>*</code>, <code>Allow + NotAction/NotResource</code>, public <code>Principal: "*"</code> trust policies, and wildcard service suffixes (<code>ec2:*</code>, <code>iam:*</code>).</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can I paste Terraform HCL as well as raw AWS IAM JSON?</h3>
+          <p>Yes. The browser parser automatically recognizes raw AWS IAM JSON documents as well as Terraform HCL <code>data "aws_iam_policy_document"</code> blocks, heredoc JSON policies (<code>&lt;&lt;EOF</code>), and <code>jsonencode()</code> policy definitions.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do I enforce these checks in CI/CD across a full Terraform repository?</h3>
+          <p>Run <code>npx leastproof@1.1.0 audit .</code> locally or add <code>uses: oriancy/leastproof@v1</code> to GitHub Actions to run all 36 IAM and Terraform rules with SARIF 2.1.0 output and zero AWS keys.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>LeastProof</strong> by <a href="https://oriancy.com/" rel="noopener"><svg class="oriancy-mark" aria-hidden="true" focusable="false" width="14" height="14" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5.5" fill="#141413"/><path d="M 17.61 11.42 A 6.2 6.2 0 1 1 12.58 6.39" fill="none" stroke="#F7F5F0" stroke-width="2.3" stroke-linecap="butt"/><line x1="14.47" y1="9.53" x2="16.80" y2="7.20" stroke="#F7F5F0" stroke-width="2.15" stroke-linecap="butt"/><circle cx="11.5" cy="12.5" r="2.55" fill="#2F6CA3"/></svg>Oriancy</a> ·
+        © 2026 Oriancy · <a href="https://oriancy.com/legal.html">Legal notice</a>
+      </div>
+      <div class="footer-links">
+        <a href="/checker.html">IAM Checker</a>
+        <a href="/rules.html">36 Rules Hub</a>
+        <a href="/guides/aws-iam-least-privilege-ci-gate.html">IAM CI Gate Guide</a>
+        <a href="/guides/terraform-iam-wildcard-audit-local.html">Terraform Wildcard Guide</a>
+        <a href="/leastproof-vs-aws-access-analyzer.html">vs AWS Access Analyzer</a>
+        <a href="/aws-iam-policy-auditor.html">IAM Rules</a>
+        <a href="/terraform-security-scanner.html">Terraform Rules</a>
+        <a href="/aws-s3-public-bucket-terraform-checker.html">S3 Checker</a>
+        <a href="/cis-aws-v5-soc2-cc61-checklist.html">CIS v5 / SOC 2</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/support.html">Support</a>
+        <a href="https://github.com/oriancy/leastproof" rel="noopener">GitHub</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+    </div>
+    <div class="wrap"><div class="oriancy-suite-bridge" style="width:100%;margin-top:14px;padding-top:12px;border-top:1px solid var(--border,#e5e7eb);font-size:0.84rem;color:var(--ink-muted,#4b5563);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;"><strong>Oriancy Suite:</strong> <a href="https://oriancy.com/">Oriancy Hub</a> <a href="https://freshguard.oriancy.com/" rel="noopener">FreshGuard (Confluence)</a> <a href="https://dutyproof.oriancy.com/" rel="noopener">DutyProof (Jira SoD)</a> <a href="https://incidentproof.oriancy.com/" rel="noopener">IncidentProof (JSM DORA)</a> <a href="https://stackblueprint.oriancy.com/" rel="noopener">StackBlueprint (n8n)</a> <a href="https://ledgerandlaw.oriancy.com/" rel="noopener">Ledger &amp; Law</a></div></div>
+  </footer>
+
+  <script src="/checker.js"></script>
+</body>
+</html>

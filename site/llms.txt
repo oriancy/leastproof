@@ -13,6 +13,7 @@
 - **Homebrew (macOS / Linux):** `brew install oriancy/tap/leastproof`
 - **GitHub Action (Node 20 native):** `uses: oriancy/leastproof@v1` (pin to full 40-char commit SHA in production)
 - **Browser Scanner (0 bytes uploaded, 0 AWS creds):** https://leastproof.oriancy.com/
+- **IAM Wildcard & Privilege Escalation Checker (100% client-side, JSON + Terraform HCL):** https://leastproof.oriancy.com/checker.html
 
 ## Summary
 LeastProof is a 100% client-side, zero-telemetry static security auditor and zero-dependency Node.js CLI for AWS IAM JSON policies and Terraform (`*.tf`) infrastructure code. It requires zero AWS credentials and sends zero bytes over the network during scans (verifiable in browser DevTools Network).
@@ -73,6 +74,7 @@ LeastProof is a 100% client-side, zero-telemetry static security auditor and zer
 
 ## Key Pages
 - Scanner: https://leastproof.oriancy.com/
+- AWS IAM Policy Wildcard & Privilege Escalation Checker (100% Client-Side): https://leastproof.oriancy.com/checker.html
 - AWS IAM Policy Auditor (IAM001–IAM018): https://leastproof.oriancy.com/aws-iam-policy-auditor.html
 - Terraform Security Scanner (TF001–TF018): https://leastproof.oriancy.com/terraform-security-scanner.html
 - AWS S3 Public Access & Encryption Terraform Checker: https://leastproof.oriancy.com/aws-s3-public-bucket-terraform-checker.html
