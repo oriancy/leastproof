@@ -253,7 +253,7 @@
       <section class="rule-grid" aria-label="LeastProof 36 IAM and Terraform Rules">
       <article id="IAM001" class="rule-card" data-rule-card data-category="IAM" data-severity="critical" data-search="iam001 full administrative wildcard (action: '*' on resource: '*') iam critical allow statement grants all aws actions ('*' or '*:*') across all resources ('*'), creating unrestricted account takeover risk. replace '*' with explicit service actions and scoped resource arns limited to the workload's exact prefix or account. soc 2 cc6.1 soc 2 cc6.3 cis 1.16 iso 27001 a.5.15 iso 27001 a.8.2 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM001</span>
+          <a class="rule-id" href="/rules/iam001.html" style="text-decoration:none;">IAM001</a>
           <span class="rule-pill rule-pill-err">CRITICAL</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM001">Copy link</button>
@@ -265,7 +265,7 @@
       </article>
       <article id="IAM002" class="rule-card" data-rule-card data-category="IAM" data-severity="critical" data-search="iam002 dangerous service wildcard on all resources (iam:*, sts:*, kms:*, s3:*, ec2:*, organizations:*) iam critical allow statement grants full control over a high-impact aws service (e.g. iam:*, s3:*, kms:*, sts:*, ec2:*) across resource '*'. enumerate the exact minimum api calls required (e.g. s3:getobject, s3:putobject) and scope resource to specific arns. soc 2 cc6.1 soc 2 cc6.3 cis 1.16 iso 27001 a.5.15 iso 27001 a.8.2 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM002</span>
+          <a class="rule-id" href="/rules/iam002.html" style="text-decoration:none;">IAM002</a>
           <span class="rule-pill rule-pill-err">CRITICAL</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM002">Copy link</button>
@@ -277,7 +277,7 @@
       </article>
       <article id="IAM003" class="rule-card" data-rule-card data-category="IAM" data-severity="critical" data-search="iam003 unscoped iam:passrole privilege escalation path iam critical allows iam:passrole on resource '*' or without an iam:passedtoservice condition, enabling compute-based privilege escalation (lambda/ec2/ecs/glue). restrict resource to exact target role arns and add condition stringequals { 'iam:passedtoservice': 'lambda.amazonaws.com' }. soc 2 cc6.1 soc 2 cc6.3 cis 1.16 iso 27001 a.5.15 iso 27001 a.8.2 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM003</span>
+          <a class="rule-id" href="/rules/iam003.html" style="text-decoration:none;">IAM003</a>
           <span class="rule-pill rule-pill-err">CRITICAL</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM003">Copy link</button>
@@ -289,7 +289,7 @@
       </article>
       <article id="IAM004" class="rule-card" data-rule-card data-category="IAM" data-severity="critical" data-search="iam004 direct iam or lambda privilege-escalation actions on wildcard resource iam critical allows direct self-escalation actions (iam:createpolicyversion, iam:setdefaultpolicyversion, iam:attachuserpolicy, iam:attachrolepolicy, iam:putrolepolicy, iam:putuserpolicy, iam:updateassumerolepolicy, iam:createaccesskey, lambda:updatefunctioncode) on unrestricted resources. remove direct iam mutation permissions from application roles or enforce a strict permissions boundary and scoped target arns. soc 2 cc6.1 soc 2 cc6.3 cis 1.16 iso 27001 a.5.15 iso 27001 a.8.2 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM004</span>
+          <a class="rule-id" href="/rules/iam004.html" style="text-decoration:none;">IAM004</a>
           <span class="rule-pill rule-pill-err">CRITICAL</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM004">Copy link</button>
@@ -301,7 +301,7 @@
       </article>
       <article id="IAM005" class="rule-card" data-rule-card data-category="IAM" data-severity="critical" data-search="iam005 public trust policy principal '*' without organization or source arn guard iam critical trust or resource policy grants principal '*' (or aws: '*') without a constraining condition (aws:principalorgid, aws:sourcearn, aws:sourceaccount). specify exact aws account/role arns as principal or enforce aws:principalorgid / aws:sourcearn conditions. soc 2 cc6.1 soc 2 cc6.6 cis 1.16 iso 27001 a.5.15 iso 27001 a.5.18 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM005</span>
+          <a class="rule-id" href="/rules/iam005.html" style="text-decoration:none;">IAM005</a>
           <span class="rule-pill rule-pill-err">CRITICAL</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM005">Copy link</button>
@@ -313,7 +313,7 @@
       </article>
       <article id="IAM006" class="rule-card" data-rule-card data-category="IAM" data-severity="critical" data-search="iam006 github actions oidc trust policy missing strict 'sub' repository constraint iam critical federated trust policy for token.actions.githubusercontent.com omits token.actions.githubusercontent.com:sub or uses an overly broad wildcard (repo:*), letting arbitrary github repositories assume the aws role. add stringequals or stringlike condition on 'token.actions.githubusercontent.com:sub': 'repo:&lt;org&gt;/&lt;repo&gt;:ref:refs/heads/main' and 'aud': 'sts.amazonaws.com'. soc 2 cc6.1 soc 2 cc6.6 cis 1.16 iso 27001 a.5.15 iso 27001 a.5.17 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM006</span>
+          <a class="rule-id" href="/rules/iam006.html" style="text-decoration:none;">IAM006</a>
           <span class="rule-pill rule-pill-err">CRITICAL</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM006">Copy link</button>
@@ -325,7 +325,7 @@
       </article>
       <article id="IAM007" class="rule-card" data-rule-card data-category="IAM" data-severity="high" data-search="iam007 cross-account sts:assumerole without externalid or condition guard iam high allows sts:assumerole on resource '*' or trusts an external aws account without sts:externalid or mfa/condition, exposing a confused deputy or lateral movement path. scope sts:assumerole to exact target role arns and require sts:externalid or aws:multifactorauthpresent in condition. soc 2 cc6.1 soc 2 cc6.6 cis 1.16 iso 27001 a.5.15 iso 27001 a.5.18 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM007</span>
+          <a class="rule-id" href="/rules/iam007.html" style="text-decoration:none;">IAM007</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM007">Copy link</button>
@@ -337,7 +337,7 @@
       </article>
       <article id="IAM008" class="rule-card" data-rule-card data-category="IAM" data-severity="high" data-search="iam008 permissive notaction or notresource combined with effect: allow iam high using notaction or notresource with effect: allow implicitly grants every current and future aws action/resource except the listed exclusions. replace allow + notaction/notresource with an explicit allow allowlist or pair notaction exclusively with effect: deny. soc 2 cc6.1 soc 2 cc6.3 cis 1.16 iso 27001 a.5.15 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM008</span>
+          <a class="rule-id" href="/rules/iam008.html" style="text-decoration:none;">IAM008</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM008">Copy link</button>
@@ -349,7 +349,7 @@
       </article>
       <article id="IAM009" class="rule-card" data-rule-card data-category="IAM" data-severity="high" data-search="iam009 direct attachment of aws administratoraccess / poweruseraccess / iamfullaccess iam high terraform attaches overly broad aws-managed admin policies (administratoraccess, poweruseraccess, iamfullaccess) directly to a role, user, or group. replace broad aws-managed admin policies with custom least-privilege policies scoped to the workload. soc 2 cc6.1 soc 2 cc6.3 cis 1.16 iso 27001 a.5.15 iso 27001 a.8.2 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM009</span>
+          <a class="rule-id" href="/rules/iam009.html" style="text-decoration:none;">IAM009</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM009">Copy link</button>
@@ -361,7 +361,7 @@
       </article>
       <article id="IAM010" class="rule-card" data-rule-card data-category="IAM" data-severity="high" data-search="iam010 iam policy attached directly to aws_iam_user instead of group or role iam high attaching inline or managed policies directly to individual iam users causes permission sprawl and breaks role-based access control. assign permissions through aws_iam_role (sso/federation) or aws_iam_group_policy_attachment. soc 2 cc6.1 soc 2 cc6.2 cis 1.15 iso 27001 a.5.15 iso 27001 a.5.18 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM010</span>
+          <a class="rule-id" href="/rules/iam010.html" style="text-decoration:none;">IAM010</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM010">Copy link</button>
@@ -373,7 +373,7 @@
       </article>
       <article id="IAM011" class="rule-card" data-rule-card data-category="IAM" data-severity="high" data-search="iam011 long-lived static iam access key provisioned (aws_iam_access_key) iam high provisioning static aws_iam_access_key credentials creates persistent secrets prone to leak and rotation drift. use iam roles anywhere, github/oidc federation, or instance/task iam roles instead of static access keys. soc 2 cc6.1 soc 2 cc6.7 cis 1.12 cis 1.14 iso 27001 a.5.17 pci-dss req 8.6">
         <div class="rule-card-head">
-          <span class="rule-id">IAM011</span>
+          <a class="rule-id" href="/rules/iam011.html" style="text-decoration:none;">IAM011</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM011">Copy link</button>
@@ -385,7 +385,7 @@
       </article>
       <article id="IAM012" class="rule-card" data-rule-card data-category="IAM" data-severity="high" data-search="iam012 unscoped secrets or kms decryption (kms:decrypt / getsecretvalue / getparameter) on '*' iam high allows decrypting any kms key or reading any secrets manager/ssm secret across the entire account without resource arn or condition scoping. scope resource to the exact kms key arn or secret arn prefix and restrict kms:viaservice when applicable. soc 2 cc6.1 soc 2 cc6.7 cis 1.16 iso 27001 a.5.15 iso 27001 a.8.24 pci-dss req 3.5 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM012</span>
+          <a class="rule-id" href="/rules/iam012.html" style="text-decoration:none;">IAM012</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM012">Copy link</button>
@@ -397,7 +397,7 @@
       </article>
       <article id="IAM013" class="rule-card" data-rule-card data-category="IAM" data-severity="high" data-search="iam013 unrestricted destructive actions (ec2:delete*, rds:delete*, s3:deletebucket) on '*' iam high allows irreversible deletion of cloud infrastructure, databases, or buckets on resource '*' without mfa or condition guard. remove destructive wildcards from runtime roles or gate them behind explicit resource arns and aws:multifactorauthpresent. soc 2 cc6.1 soc 2 cc6.3 cis 1.16 iso 27001 a.5.15 iso 27001 a.8.2 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM013</span>
+          <a class="rule-id" href="/rules/iam013.html" style="text-decoration:none;">IAM013</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM013">Copy link</button>
@@ -409,7 +409,7 @@
       </article>
       <article id="IAM014" class="rule-card" data-rule-card data-category="IAM" data-severity="medium" data-search="iam014 missing aws:securetransport tls enforcement on s3 / data policy iam medium policy grants s3 data access without requiring https via condition bool { 'aws:securetransport': 'true' } (or matching deny statement). add condition bool { 'aws:securetransport': 'true' } or a companion deny statement where aws:securetransport is false. soc 2 cc6.1 soc 2 cc6.7 cis 2.1.1 iso 27001 a.8.24 pci-dss req 4.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM014</span>
+          <a class="rule-id" href="/rules/iam014.html" style="text-decoration:none;">IAM014</a>
           <span class="rule-pill rule-pill-warn">MEDIUM</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM014">Copy link</button>
@@ -421,7 +421,7 @@
       </article>
       <article id="IAM015" class="rule-card" data-rule-card data-category="IAM" data-severity="medium" data-search="iam015 missing aws:multifactorauthpresent on privileged human/admin policy iam medium statement grants sensitive iam/billing/production admin actions or user-targeted assumerole without requiring mfa (aws:multifactorauthpresent). add condition bool { 'aws:multifactorauthpresent': 'true' } for human-assumable administrative roles. soc 2 cc6.1 soc 2 cc6.6 cis 1.10 iso 27001 a.5.17 iso 27001 a.8.5 pci-dss req 8.4">
         <div class="rule-card-head">
-          <span class="rule-id">IAM015</span>
+          <a class="rule-id" href="/rules/iam015.html" style="text-decoration:none;">IAM015</a>
           <span class="rule-pill rule-pill-warn">MEDIUM</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM015">Copy link</button>
@@ -433,7 +433,7 @@
       </article>
       <article id="IAM016" class="rule-card" data-rule-card data-category="IAM" data-severity="medium" data-search="iam016 broad bulk data read on resource '*' or legacy/missing iam policy version iam medium iam policy omits version '2012-10-17' (legacy 2008-10-17 semantics) or allows bulk data actions (s3:getobject, dynamodb:scan, rds-db:connect, bedrock:invokemodel) on resource '*'. set &quot;version&quot;: &quot;2012-10-17&quot; and restrict data-plane actions to specific bucket prefixes, table arns, or foundation model arns. soc 2 cc6.1 cis 1.16 iso 27001 a.5.15 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM016</span>
+          <a class="rule-id" href="/rules/iam016.html" style="text-decoration:none;">IAM016</a>
           <span class="rule-pill rule-pill-warn">MEDIUM</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM016">Copy link</button>
@@ -445,7 +445,7 @@
       </article>
       <article id="IAM017" class="rule-card" data-rule-card data-category="IAM" data-severity="medium" data-search="iam017 iam role missing permissions_boundary or excessive max_session_duration (&gt; 3600s) iam medium terraform aws_iam_role configures an excessive session duration (&gt; 1 hour) or defines a privileged role without a permissions_boundary. attach a permissions_boundary arn to delegatable roles and keep max_session_duration &lt;= 3600 seconds. soc 2 cc6.1 soc 2 cc6.3 cis 1.16 iso 27001 a.5.15 iso 27001 a.8.2 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">IAM017</span>
+          <a class="rule-id" href="/rules/iam017.html" style="text-decoration:none;">IAM017</a>
           <span class="rule-pill rule-pill-warn">MEDIUM</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM017">Copy link</button>
@@ -457,7 +457,7 @@
       </article>
       <article id="IAM018" class="rule-card" data-rule-card data-category="IAM" data-severity="low" data-search="iam018 weak aws account password policy (aws_iam_account_password_policy) iam low account password policy sets minimum_password_length &lt; 14 or disables symbols/numbers/uppercase/lowercase requirements. set minimum_password_length &gt;= 14 and enable require_lowercase_characters, require_uppercase_characters, require_numbers, and require_symbols. soc 2 cc6.1 cis 1.8 cis 1.9 iso 27001 a.5.17 pci-dss req 8.3">
         <div class="rule-card-head">
-          <span class="rule-id">IAM018</span>
+          <a class="rule-id" href="/rules/iam018.html" style="text-decoration:none;">IAM018</a>
           <span class="rule-pill rule-pill-info">LOW</span>
           <span class="rule-pill">IAM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="IAM018">Copy link</button>
@@ -469,7 +469,7 @@
       </article>
       <article id="TF001" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="critical" data-search="tf001 hardcoded aws access key (akia...) or plaintext secret in terraform terraform critical terraform file embeds a hardcoded aws access key id (akia...), secret key, or literal database password instead of referencing secrets manager or a sensitive variable. rotate the exposed credential immediately and source secrets via aws_secretsmanager_secret_version or ephemeral variables. soc 2 cc6.1 soc 2 cc6.7 cis 1.12 iso 27001 a.5.17 iso 27001 a.8.24 pci-dss req 3.5 pci-dss req 8.6">
         <div class="rule-card-head">
-          <span class="rule-id">TF001</span>
+          <a class="rule-id" href="/rules/tf001.html" style="text-decoration:none;">TF001</a>
           <span class="rule-pill rule-pill-err">CRITICAL</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF001">Copy link</button>
@@ -481,7 +481,7 @@
       </article>
       <article id="TF002" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="critical" data-search="tf002 security group exposes ssh (22) or rdp (3389) to 0.0.0.0/0 or ::/0 terraform critical ingress rule opens remote administration ports (22/ssh or 3389/rdp) to the entire internet. restrict cidr blocks to a private bastion/vpn range or eliminate ssh/rdp entirely using aws systems manager session manager. soc 2 cc6.1 soc 2 cc6.6 cis 5.2 cis 5.3 iso 27001 a.8.20 iso 27001 a.8.21 pci-dss req 1.2">
         <div class="rule-card-head">
-          <span class="rule-id">TF002</span>
+          <a class="rule-id" href="/rules/tf002.html" style="text-decoration:none;">TF002</a>
           <span class="rule-pill rule-pill-err">CRITICAL</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF002">Copy link</button>
@@ -493,7 +493,7 @@
       </article>
       <article id="TF003" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="critical" data-search="tf003 security group exposes database/cache ports (5432, 3306, 6379, 27017, 9200) to internet terraform critical ingress rule opens a database or cache port (postgres 5432, mysql 3306, redis 6379, mongodb 27017, opensearch 9200) to 0.0.0.0/0 or ::/0. allow database ingress exclusively from application security group ids inside private vpc subnets. soc 2 cc6.1 soc 2 cc6.6 cis 5.2 iso 27001 a.8.20 iso 27001 a.8.22 pci-dss req 1.3">
         <div class="rule-card-head">
-          <span class="rule-id">TF003</span>
+          <a class="rule-id" href="/rules/tf003.html" style="text-decoration:none;">TF003</a>
           <span class="rule-pill rule-pill-err">CRITICAL</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF003">Copy link</button>
@@ -505,7 +505,7 @@
       </article>
       <article id="TF004" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="critical" data-search="tf004 security group allows all ports/protocols from 0.0.0.0/0 or ::/0 terraform critical ingress rule sets protocol = '-1' or from_port = 0 / to_port = 0 (or 0..65535) open to the public internet. specify explicit tcp/udp ports (e.g. 443 on alb only) and never open all ports to 0.0.0.0/0. soc 2 cc6.1 soc 2 cc6.6 cis 5.2 iso 27001 a.8.20 pci-dss req 1.2">
         <div class="rule-card-head">
-          <span class="rule-id">TF004</span>
+          <a class="rule-id" href="/rules/tf004.html" style="text-decoration:none;">TF004</a>
           <span class="rule-pill rule-pill-err">CRITICAL</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF004">Copy link</button>
@@ -517,7 +517,7 @@
       </article>
       <article id="TF005" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="critical" data-search="tf005 rds database configured with publicly_accessible = true terraform critical aws_db_instance or aws_rds_cluster is exposed with a public ip address, expanding attack surface directly to the internet. set publicly_accessible = false and place rds instances in private vpc subnets. soc 2 cc6.1 soc 2 cc6.6 cis 2.3.3 iso 27001 a.8.20 iso 27001 a.8.22 pci-dss req 1.3">
         <div class="rule-card-head">
-          <span class="rule-id">TF005</span>
+          <a class="rule-id" href="/rules/tf005.html" style="text-decoration:none;">TF005</a>
           <span class="rule-pill rule-pill-err">CRITICAL</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF005">Copy link</button>
@@ -529,7 +529,7 @@
       </article>
       <article id="TF006" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="critical" data-search="tf006 s3 bucket public acl or missing full public access block terraform critical s3 bucket uses a public acl (public-read, public-read-write, authenticated-read) or lacks an aws_s3_bucket_public_access_block enabling all four flags. set acl to private (or bucketownerenforced) and attach aws_s3_bucket_public_access_block with all 4 block/ignore/restrict flags set to true. soc 2 cc6.1 soc 2 cc6.6 cis 2.1.4 iso 27001 a.5.15 iso 27001 a.8.20 pci-dss req 7.2">
         <div class="rule-card-head">
-          <span class="rule-id">TF006</span>
+          <a class="rule-id" href="/rules/tf006.html" style="text-decoration:none;">TF006</a>
           <span class="rule-pill rule-pill-err">CRITICAL</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF006">Copy link</button>
@@ -541,7 +541,7 @@
       </article>
       <article id="TF007" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="high" data-search="tf007 rds database missing encryption at rest (storage_encrypted != true) terraform high aws_db_instance or aws_rds_cluster does not enable storage_encrypted = true. set storage_encrypted = true and specify a customer-managed kms_key_id. soc 2 cc6.1 soc 2 cc6.7 cis 2.3.1 iso 27001 a.8.24 pci-dss req 3.5">
         <div class="rule-card-head">
-          <span class="rule-id">TF007</span>
+          <a class="rule-id" href="/rules/tf007.html" style="text-decoration:none;">TF007</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF007">Copy link</button>
@@ -553,7 +553,7 @@
       </article>
       <article id="TF008" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="high" data-search="tf008 s3 bucket missing server-side encryption (sse-kms / aes256) terraform high aws_s3_bucket has no associated aws_s3_bucket_server_side_encryption_configuration enforcing sse-kms or aes256. add aws_s3_bucket_server_side_encryption_configuration with sse_algorithm = 'aws:kms' (or 'aes256') and bucket_key_enabled = true. soc 2 cc6.1 soc 2 cc6.7 cis 2.1.1 iso 27001 a.8.24 pci-dss req 3.5">
         <div class="rule-card-head">
-          <span class="rule-id">TF008</span>
+          <a class="rule-id" href="/rules/tf008.html" style="text-decoration:none;">TF008</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF008">Copy link</button>
@@ -565,7 +565,7 @@
       </article>
       <article id="TF009" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="high" data-search="tf009 ec2 instance or launch template allows imdsv1 (http_tokens != 'required') terraform high aws_instance or aws_launch_template does not enforce imdsv2 via metadata_options { http_tokens = 'required' }, leaving iam role credentials vulnerable to ssrf. add metadata_options { http_endpoint = 'enabled'; http_tokens = 'required'; http_put_response_hop_limit = 1 }. soc 2 cc6.1 soc 2 cc6.6 cis 5.6 iso 27001 a.5.17 iso 27001 a.8.9 pci-dss req 2.2">
         <div class="rule-card-head">
-          <span class="rule-id">TF009</span>
+          <a class="rule-id" href="/rules/tf009.html" style="text-decoration:none;">TF009</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF009">Copy link</button>
@@ -577,7 +577,7 @@
       </article>
       <article id="TF010" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="high" data-search="tf010 ebs volume or ec2 root_block_device not encrypted terraform high aws_ebs_volume or ec2 root_block_device / ebs_block_device has encrypted = false or omits encryption. set encrypted = true and reference a managed kms key (kms_key_id) on every ebs volume and root_block_device. soc 2 cc6.1 soc 2 cc6.7 cis 2.2.1 iso 27001 a.8.24 pci-dss req 3.5">
         <div class="rule-card-head">
-          <span class="rule-id">TF010</span>
+          <a class="rule-id" href="/rules/tf010.html" style="text-decoration:none;">TF010</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF010">Copy link</button>
@@ -589,7 +589,7 @@
       </article>
       <article id="TF011" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="high" data-search="tf011 kms key missing automatic key rotation (enable_key_rotation != true) terraform high aws_kms_key does not enable automatic annual cryptographic key rotation. set enable_key_rotation = true on all symmetric customer-managed aws_kms_key resources. soc 2 cc6.1 soc 2 cc6.7 cis 3.6 iso 27001 a.8.24 pci-dss req 3.6">
         <div class="rule-card-head">
-          <span class="rule-id">TF011</span>
+          <a class="rule-id" href="/rules/tf011.html" style="text-decoration:none;">TF011</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF011">Copy link</button>
@@ -601,7 +601,7 @@
       </article>
       <article id="TF012" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="high" data-search="tf012 cloudtrail disabled, single-region, or missing log file validation terraform high aws_cloudtrail sets enable_logging = false, omits is_multi_region_trail = true, or omits enable_log_file_validation = true. set enable_logging = true, is_multi_region_trail = true, include_global_service_events = true, and enable_log_file_validation = true. soc 2 cc6.1 soc 2 cc7.2 cis 3.1 cis 3.2 iso 27001 a.8.15 pci-dss req 10.2">
         <div class="rule-card-head">
-          <span class="rule-id">TF012</span>
+          <a class="rule-id" href="/rules/tf012.html" style="text-decoration:none;">TF012</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF012">Copy link</button>
@@ -613,7 +613,7 @@
       </article>
       <article id="TF013" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="high" data-search="tf013 weak tls protocol (&lt; tls 1.2) on alb/nlb listener or cloudfront terraform high aws_lb_listener uses http or a legacy ssl policy (&lt; tls 1.2), or aws_cloudfront_distribution sets minimum_protocol_version below tlsv1.2_2021. use tls 1.2+ policies (e.g. elbsecuritypolicy-tls13-1-2-2021-06 on alb and tlsv1.2_2021 on cloudfront). soc 2 cc6.1 soc 2 cc6.7 cis 2.1.1 iso 27001 a.8.24 pci-dss req 4.2">
         <div class="rule-card-head">
-          <span class="rule-id">TF013</span>
+          <a class="rule-id" href="/rules/tf013.html" style="text-decoration:none;">TF013</a>
           <span class="rule-pill rule-pill-err">HIGH</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF013">Copy link</button>
@@ -625,7 +625,7 @@
       </article>
       <article id="TF014" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="medium" data-search="tf014 rds database missing deletion_protection = true or sufficient backup retention terraform medium aws_db_instance or aws_rds_cluster has deletion_protection = false (or omitted) or backup_retention_period &lt; 7 days. enable deletion_protection = true and set backup_retention_period &gt;= 7 for production databases. soc 2 cc6.1 soc 2 a1.2 cis 2.3.1 iso 27001 a.8.13 pci-dss req 9.5">
         <div class="rule-card-head">
-          <span class="rule-id">TF014</span>
+          <a class="rule-id" href="/rules/tf014.html" style="text-decoration:none;">TF014</a>
           <span class="rule-pill rule-pill-warn">MEDIUM</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF014">Copy link</button>
@@ -637,7 +637,7 @@
       </article>
       <article id="TF015" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="medium" data-search="tf015 vpc missing aws_flow_log network audit logging terraform medium aws_vpc is defined without an associated aws_flow_log resource capturing rejected/all vpc traffic. attach an aws_flow_log resource targeting cloudwatch logs or an encrypted s3 bucket for each aws_vpc. soc 2 cc6.1 soc 2 cc7.2 cis 3.7 iso 27001 a.8.15 iso 27001 a.8.20 pci-dss req 10.2">
         <div class="rule-card-head">
-          <span class="rule-id">TF015</span>
+          <a class="rule-id" href="/rules/tf015.html" style="text-decoration:none;">TF015</a>
           <span class="rule-pill rule-pill-warn">MEDIUM</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF015">Copy link</button>
@@ -649,7 +649,7 @@
       </article>
       <article id="TF016" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="medium" data-search="tf016 cloudwatch log group missing kms_key_id encryption or retention_in_days terraform medium aws_cloudwatch_log_group omits kms_key_id encryption or retention_in_days (unbounded storage and missing encryption control). set kms_key_id to a managed kms key arn and configure retention_in_days (e.g. 90 or 365). soc 2 cc6.1 soc 2 cc6.7 soc 2 cc7.2 cis 3.4 iso 27001 a.8.15 iso 27001 a.8.24 pci-dss req 10.5">
         <div class="rule-card-head">
-          <span class="rule-id">TF016</span>
+          <a class="rule-id" href="/rules/tf016.html" style="text-decoration:none;">TF016</a>
           <span class="rule-pill rule-pill-warn">MEDIUM</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF016">Copy link</button>
@@ -661,7 +661,7 @@
       </article>
       <article id="TF017" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="medium" data-search="tf017 s3 bucket missing versioning (aws_s3_bucket_versioning) terraform medium aws_s3_bucket lacks an aws_s3_bucket_versioning resource with status = 'enabled', weakening ransomware and accidental-delete recovery. add aws_s3_bucket_versioning with versioning_configuration { status = 'enabled' }. soc 2 cc6.1 soc 2 a1.2 cis 2.1.3 iso 27001 a.8.13 pci-dss req 3.5">
         <div class="rule-card-head">
-          <span class="rule-id">TF017</span>
+          <a class="rule-id" href="/rules/tf017.html" style="text-decoration:none;">TF017</a>
           <span class="rule-pill rule-pill-warn">MEDIUM</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF017">Copy link</button>
@@ -673,7 +673,7 @@
       </article>
       <article id="TF018" class="rule-card" data-rule-card data-category="TERRAFORM" data-severity="low" data-search="tf018 lambda function with plaintext secret-like env vars or missing kms_key_arn terraform low aws_lambda_function defines environment variables without kms_key_arn encryption or embeds secret/token/password literals directly in environment.variables. encrypt lambda environment variables with a customer-managed kms_key_arn and fetch secrets at runtime from aws secrets manager. soc 2 cc6.1 soc 2 cc6.7 cis 1.12 iso 27001 a.5.17 iso 27001 a.8.24 pci-dss req 3.5">
         <div class="rule-card-head">
-          <span class="rule-id">TF018</span>
+          <a class="rule-id" href="/rules/tf018.html" style="text-decoration:none;">TF018</a>
           <span class="rule-pill rule-pill-info">LOW</span>
           <span class="rule-pill">TERRAFORM</span>
           <button type="button" class="rule-copy-btn" data-copy-anchor="TF018">Copy link</button>
