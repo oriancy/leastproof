@@ -1,5 +1,5 @@
 name: "LeastProof AWS IAM & Terraform Security Auditor"
-description: "100% local, zero-telemetry AWS IAM JSON & Terraform (*.tf) least-privilege auditor, escalation detector & SARIF 2.1.0 generator."
+description: "100% local AWS IAM JSON & Terraform (*.tf) least-privilege auditor, escalation detector & SARIF CI action."
 author: "Oriancy"
 
 branding:
