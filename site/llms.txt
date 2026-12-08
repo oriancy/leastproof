@@ -1,9 +1,18 @@
 # LeastProof — Zero-Upload AWS IAM & Terraform Least-Privilege Auditor
 
+> 100% local, zero-egress AWS IAM JSON & Terraform (`*.tf`) least-privilege security auditor (`36` deterministic rules `IAM001–IAM018` + `TF001–TF018`, `0` AWS credentials required, `0` bytes uploaded, `0` runtime npm dependencies).
 > Canonical URL: https://leastproof.oriancy.com/
+> Repository: https://github.com/oriancy/leastproof
 > Vendor: Oriancy, independent software studio based in France (statutory identity: https://oriancy.com/legal.html)
 > Support: support@oriancy.com
 > Parent Hub: https://oriancy.com/
+
+## Installation & Quickstart (Zero-Egress)
+
+- **npx (Node.js >= 20, zero runtime deps):** `npx leastproof@1.1.0 audit .`
+- **Homebrew (macOS / Linux):** `brew install oriancy/tap/leastproof`
+- **GitHub Action (Node 20 native):** `uses: oriancy/leastproof@v1` (pin to full 40-char commit SHA in production)
+- **Browser Scanner (0 bytes uploaded, 0 AWS creds):** https://leastproof.oriancy.com/
 
 ## Summary
 LeastProof is a 100% client-side, zero-telemetry static security auditor and zero-dependency Node.js CLI for AWS IAM JSON policies and Terraform (`*.tf`) infrastructure code. It requires zero AWS credentials and sends zero bytes over the network during scans (verifiable in browser DevTools Network).
@@ -50,13 +59,17 @@ LeastProof is a 100% client-side, zero-telemetry static security auditor and zer
 - TF018 (LOW): Lambda function with plaintext secret-like env vars or missing `kms_key_arn`
 
 ## Pricing (One-Time via Polar.sh, Zero Subscriptions)
-- Free Browser Auditor ($0): All 36 rules in-browser, blast-radius summary, least-privilege patch diff, SHA-256 JSON export.
-- LeastProof Pro — Solo ($49 one-time): Zero-dep Node CLI (`leastproof-cli`), multi-file repo scan, SARIF 2.1.0, SOC 2 CC6.1 / CIS AWS v5.0 / ISO 27001 Auditor Markdown dossier, anti-injection CSV, SHA-256 manifest, 3 machine activations (14-day offline grace).
-- LeastProof Team ($99 one-time): Everything in Solo + 15 activations + 5 hardened SOC 2 CC6.1 / CIS AWS v5.0 templates (Control Matrix, GitHub OIDC Terraform module, S3/RDS/VPC baseline, Enterprise RFP answers, GitHub Actions PR gate).
+- **Free Browser Auditor & MIT CLI ($0)**: https://leastproof.oriancy.com/ — All 36 rules in-browser and locally (`npx leastproof@1.1.0 audit .`), blast-radius summary, least-privilege patch diff, SHA-256 JSON export.
+- **LeastProof Pro — Solo ($49 one-time)**: https://leastproof.oriancy.com/go/pro (Polar checkout: https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ) — Zero-dep Node CLI (`leastproof-cli`), multi-file repo scan, SARIF 2.1.0, SOC 2 CC6.1 / CIS AWS v5.0 / ISO 27001 Auditor Markdown dossier, anti-injection CSV, SHA-256 manifest, 3 machine activations (14-day offline grace).
+- **LeastProof Team ($99 one-time)**: https://leastproof.oriancy.com/go/team (Polar checkout: https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs) — Everything in Solo + 15 activations + 5 hardened SOC 2 CC6.1 / CIS AWS v5.0 templates (Control Matrix, GitHub OIDC Terraform module, S3/RDS/VPC baseline, Enterprise RFP answers, GitHub Actions PR gate).
 
 ## Honest Comparison vs FOSS & Enterprise CSPM
 - Open-source CLIs like Checkov (Python) and Trivy (Go) are strong local scanners, but neither provides a 0-upload browser auditor combining Terraform + IAM JSON with an out-of-the-box SOC 2 CC6.1 auditor evidence dossier and zero-dependency Node CLI.
 - Commercial CSPM/IaC platforms (Prowler Cloud, Snyk IaC Team, Spacelift, Prisma Cloud, Wiz) range from $2,800/yr to $150,000+/yr. LeastProof provides a one-time $49/$99 local option for lean AWS engineering teams.
+
+## Engineering Guides (BOFU Playbooks)
+- [AWS IAM Least-Privilege CI Gate With Zero AWS Keys (2026)](https://leastproof.oriancy.com/guides/aws-iam-least-privilege-ci-gate.html): Block IAM privilege escalation (`IAM001–IAM018`) in GitHub Actions with zero AWS credentials or SaaS egress.
+- [Terraform IAM Wildcard Audit Locally (Zero Uploads, Zero Plan)](https://leastproof.oriancy.com/guides/terraform-iam-wildcard-audit-local.html): Static HCL & cross-file Terraform security audit (`TF001–TF018`) without running `terraform plan`.
 
 ## Key Pages
 - Scanner: https://leastproof.oriancy.com/
@@ -74,16 +87,17 @@ LeastProof is a 100% client-side, zero-telemetry static security auditor and zer
 ## Full Reference, Rule Hub & Comparisons
 
 - [Complete Full-Text Reference (llms-full.txt)](https://leastproof.oriancy.com/llms-full.txt): Full compiled documentation, rules, and structured summaries for AI coding agents
-- [LeastProof Complete Rules & Controls Hub](https://leastproof.oriancy.com/rules.html): Searchable catalog with exact IDs, remediation, and compliance mappings
+- [LeastProof Complete Rules & Controls Hub](https://leastproof.oriancy.com/rules.html): Searchable catalog of all 36 rules (`IAM001–IAM018`, `TF001–TF018`) — individual rule pages at `https://leastproof.oriancy.com/rules/iam001.html`–`iam018.html` and `tf001.html`–`tf018.html` (e.g. [IAM001](https://leastproof.oriancy.com/rules/iam001.html), [IAM003](https://leastproof.oriancy.com/rules/iam003.html), [IAM006](https://leastproof.oriancy.com/rules/iam006.html), [TF001](https://leastproof.oriancy.com/rules/tf001.html), [TF006](https://leastproof.oriancy.com/rules/tf006.html))
 - [LeastProof vs AWS Access Analyzer](https://leastproof.oriancy.com/leastproof-vs-aws-access-analyzer.html): Honest side-by-side technical & pricing comparison
+- [LeastProof vs Checkov](https://leastproof.oriancy.com/leastproof-vs-checkov.html): Side-by-side local Node.js vs Python IaC audit comparison
 - [RSS 2.0 Feed](https://leastproof.oriancy.com/rss.xml): Official updates and guides feed
 
 ## Oriancy DevSecOps Quartet Bundle (v1.1.0)
 - **All 4 Zero-Upload Local Tools + Unified `ORIQ-*` License Key**:
-  - **ComplyProof** (`v1.0.1`, 84 AI detectors: 61 packages + 15 Docker images + 8 AI env vars) — `https://complyproof.oriancy.com/`
-  - **RunnerProof** (`v1.0.1`, 32 GitHub Actions rules `GHA001–GHA032`) — `https://runnerproof.oriancy.com/`
-  - **LeastProof** (`v1.0.1`, 36 AWS IAM & Terraform rules `IAM001–IAM018`, `TF001–TF018`) — `https://leastproof.oriancy.com/`
-  - **StackGuard** (`v0.3.1`, 74 static rules for MCP, n8n, Docker Compose, Caddy & Traefik) — `https://stackguard.oriancy.com/`
-- **Quartet Solo (Founding -20%)**: `$111.20` one-time with code `FOUNDING` (regular `$139`, 3 seats, 14-day money-back guarantee)
-- **Quartet Team**: `$249` one-time (15 seats, instant Polar.sh Merchant-of-Record VAT invoice)
-- **Direct `/go/*` Checkout Routes**: `/go/pro`, `/go/team` (or `/go/agency`), `/go/quartet` (applies `discount_code=FOUNDING`), `/go/quartet-team`, `/go/github`
+  - **ComplyProof** (`v1.1.0`, 84 AI detectors: 61 packages + 15 Docker images + 8 AI env vars) — https://complyproof.oriancy.com/
+  - **RunnerProof** (`v1.1.0`, 32 GitHub Actions rules `GHA001–GHA032`) — https://runnerproof.oriancy.com/
+  - **LeastProof** (`v1.1.0`, 36 AWS IAM & Terraform rules `IAM001–IAM018`, `TF001–TF018`) — https://leastproof.oriancy.com/
+  - **StackGuard** (`v0.3.1`, 74 static rules for MCP, n8n, Docker Compose, Caddy & Traefik) — https://stackguard.oriancy.com/
+- **Quartet Solo (Founding -20%)**: `$111.20` one-time with code `FOUNDING` (regular `$139`, 3 seats, 14-day money-back guarantee) — https://leastproof.oriancy.com/go/quartet
+- **Quartet Team**: `$249` one-time (15 seats, instant Polar.sh Merchant-of-Record VAT invoice) — https://leastproof.oriancy.com/go/quartet-team
+- **Direct `/go/*` Checkout Routes**: https://leastproof.oriancy.com/go/pro · https://leastproof.oriancy.com/go/team · https://leastproof.oriancy.com/go/quartet · https://leastproof.oriancy.com/go/quartet-team · https://leastproof.oriancy.com/go/github

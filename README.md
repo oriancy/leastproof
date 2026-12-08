@@ -1,6 +1,7 @@
 # LeastProof
 
 [![CI](https://github.com/oriancy/leastproof/actions/workflows/ci.yml/badge.svg)](https://github.com/oriancy/leastproof/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/leastproof.svg)](https://www.npmjs.com/package/leastproof)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1e3a5f.svg)](LICENSE)
 [![Release: v1.1.0](https://img.shields.io/badge/Release-v1.1.0-1e3a5f.svg)](https://github.com/oriancy/leastproof/releases/tag/v1.1.0)
 [![Rules: 36 IAM+TF](https://img.shields.io/badge/Rules-36%20IAM%20%2B%20Terraform-0f172a.svg)](https://leastproof.oriancy.com/rules.html)
@@ -43,15 +44,11 @@
 ## 10-Second CLI Quickstart (Node.js >= 20 · Zero Runtime Deps)
 
 ```bash
-git clone https://github.com/oriancy/leastproof.git
-cd leastproof
-npm ci && npm run build
+# Audit AWS IAM JSON & Terraform (*.tf) files locally (0 AWS credentials, 0 uploads)
+npx leastproof@1.1.0 audit .
 
-# Audit AWS IAM JSON & Terraform (*.tf) files locally
-node dist/cli.js audit .
-
-# Verify typecheck, full test suite, and zero prod vulnerabilities
-npm run typecheck && npm test && npm audit --omit=dev
+# Or install globally via Homebrew (macOS / Linux)
+brew install oriancy/tap/leastproof
 ```
 
 ### GitHub Action & `pre-commit`
@@ -74,23 +71,32 @@ Or enable shift-left scanning via `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/oriancy/leastproof
-    rev: v1.0.0
+    rev: v1.1.0
     hooks:
       - id: leastproof
 ```
 
-With an optional Pro / Team license (`LSTP-*`):
+### Pro / Team License Commands (`LSTP-*` / `ORIQ-*`)
 
 ```bash
 # Activate license key locally (14-day offline grace cache)
-node dist/cli.js activate LSTP-XXXX-XXXX-XXXX
+npx leastproof@1.1.0 activate LSTP-XXXX-XXXX-XXXX
 
 # Export SARIF 2.1.0 for GitHub Code Scanning
-node dist/cli.js . --format sarif --out leastproof.sarif --fail-on high
+npx leastproof@1.1.0 . --format sarif --out leastproof.sarif --fail-on high
 
 # Export SOC 2 CC6.1 / CIS AWS v5.0 Auditor Pack (Markdown + Safe CSV + SARIF + JSON + MANIFEST.sha256)
-node dist/cli.js . --format pack --out ./soc2-cc61-evidence
+npx leastproof@1.1.0 . --format pack --out ./soc2-cc61-evidence
 ```
+
+---
+
+## Engineering Guides & Live Documentation
+
+- [LeastProof Live 0-Upload Auditor & Docs](https://leastproof.oriancy.com/)
+- [AWS IAM Least-Privilege CI Gate With Zero AWS Keys (2026)](https://leastproof.oriancy.com/guides/aws-iam-least-privilege-ci-gate.html)
+- [Terraform IAM Wildcard Audit Locally (Zero Uploads, Zero Plan)](https://leastproof.oriancy.com/guides/terraform-iam-wildcard-audit-local.html)
+- [Complete 36-Rule Catalog (`IAM001–IAM018` + `TF001–TF018`)](https://leastproof.oriancy.com/rules.html)
 
 ---
 
