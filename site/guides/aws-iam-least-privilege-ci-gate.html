@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AWS IAM Least-Privilege CI Gate With Zero AWS Keys (2026) | LeastProof</title>
+    <meta name="description" content="Block overly permissive AWS IAM policies, iam:PassRole privilege escalation, and unscoped OIDC trust policies in GitHub Actions with zero AWS credentials using LeastProof v1.1.0." />
+    <link rel="canonical" href="https://leastproof.oriancy.com/guides/aws-iam-least-privilege-ci-gate.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LeastProof" />
+    <meta property="og:url" content="https://leastproof.oriancy.com/guides/aws-iam-least-privilege-ci-gate.html" />
+    <meta property="og:title" content="AWS IAM Least-Privilege CI Gate With Zero AWS Keys (2026)" />
+    <meta property="og:description" content="Enforce SOC 2 CC6.1 &amp; CIS AWS v5 least-privilege IAM checks on every pull request with 0 AWS keys and 0 uploads via LeastProof v1.1.0." />
+    <meta property="og:image" content="https://leastproof.oriancy.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AWS IAM Least-Privilege CI Gate With Zero AWS Keys (2026)" />
+    <meta name="twitter:description" content="Block IAM privilege escalation (IAM001–IAM018) in GitHub Actions with zero AWS credentials using LeastProof v1.1.0." />
+    <meta name="twitter:image" content="https://leastproof.oriancy.com/og.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .answer-capsule { border-left:4px solid #141413; padding:14px 18px; background:var(--surface,#fff); border-radius:0 8px 8px 0; margin:16px 0 22px; font-size:0.98rem; line-height:1.58; }
+      .meta-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin:16px 0 24px; }
+      .meta-box { border:1px solid var(--border,#e5e7eb); border-radius:8px; padding:11px 13px; background:var(--surface,#fff); }
+      .meta-label { font-size:0.74rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-muted,#4b5563); display:block; margin-bottom:4px; }
+      .meta-val { font-weight:600; font-size:0.92rem; color:var(--ink,#111827); word-break:break-word; }
+      .diff-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin:18px 0 26px; }
+      .code-card { border:1px solid var(--border,#e5e7eb); border-radius:10px; overflow:hidden; background:var(--surface,#fff); }
+      .code-card-head { padding:9px 14px; font-size:0.82rem; font-weight:700; border-bottom:1px solid var(--border,#e5e7eb); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+      .code-card-bad .code-card-head { background:#fef2f2; color:#991b1b; }
+      .code-card-good .code-card-head { background:#ecfdf5; color:#065f46; }
+      .code-card pre { margin:0; padding:14px; overflow-x:auto; font-size:0.83rem; line-height:1.5; background:#141413; color:#f7f5f0; }
+      .cli-box { background:#141413; color:#f7f5f0; padding:14px 16px; border-radius:10px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.84rem; line-height:1.55; margin:12px 0 20px; }
+      .table-wrap { overflow-x:auto; margin:16px 0 24px; }
+      .vs-table { width:100%; border-collapse:collapse; background:var(--surface,#fff); border:1px solid var(--border,#e5e7eb); border-radius:10px; overflow:hidden; font-size:0.9rem; }
+      .vs-table th, .vs-table td { padding:10px 12px; border-bottom:1px solid var(--border,#e5e7eb); text-align:left; vertical-align:top; }
+      .vs-table th { background:var(--bg,#f3f4f6); font-weight:700; }
+      .pro-strip { border:1px solid var(--border,#d1d5db); border-radius:12px; padding:18px 20px; background:var(--surface,#fff); margin:28px 0; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; }
+      .cta-row { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 24px; }
+      .faq-list { display:grid; gap:12px; margin:16px 0 26px; }
+      .faq-item { border:1px solid var(--border,#e5e7eb); border-radius:10px; padding:14px 16px; background:var(--surface,#fff); }
+      .faq-item h3 { margin:0 0 6px; font-size:1rem; }
+      .faq-item p { margin:0; font-size:0.93rem; line-height:1.55; color:var(--ink-muted,#374151); }
+    </style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "AWS IAM Least-Privilege CI Gate With Zero AWS Keys (2026)",
+      "description": "How to enforce AWS IAM least privilege, block iam:PassRole escalation (IAM003) and unscoped GitHub OIDC trust policies (IAM006), and export SOC 2 CC6.1 SARIF evidence directly in GitHub Actions with zero AWS credentials.",
+      "url": "https://leastproof.oriancy.com/guides/aws-iam-least-privilege-ci-gate.html",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://oriancy.com/#organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/",
+        "logo": "https://oriancy.com/og.png"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://oriancy.com/#organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/",
+        "logo": "https://oriancy.com/og.png"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "LeastProof",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Linux, macOS, Windows, Web",
+      "softwareVersion": "1.1.0",
+      "url": "https://leastproof.oriancy.com/",
+      "offers": {
+        "@type": "Offer",
+        "price": "49",
+        "priceCurrency": "USD",
+        "url": "https://leastproof.oriancy.com/go/pro"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://leastproof.oriancy.com/" },
+        { "@type": "ListItem", "position": 2, "name": "AWS IAM Least-Privilege CI Gate", "item": "https://leastproof.oriancy.com/guides/aws-iam-least-privilege-ci-gate.html" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does LeastProof need AWS credentials or an IAM Access Analyzer API call in CI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. LeastProof parses AWS IAM JSON policies and Terraform (*.tf) files completely offline with 0 AWS keys and 0 network egress, so PR checks never risk exposing cloud credentials."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which AWS IAM privilege-escalation paths does LeastProof catch before terraform apply?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "LeastProof detects full admin wildcards (IAM001), dangerous service wildcards (IAM002), unscoped iam:PassRole escalation (IAM003), direct IAM/Lambda escalation actions on '*' (IAM004), public trust policies (IAM005), and unscoped GitHub Actions OIDC sub trust claims (IAM006)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can LeastProof generate SOC 2 CC6.1 and CIS AWS v5 evidence for auditors?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Passing --out ./leastproof-pack with a LeastProof Pro ($49) or Team ($99) one-time key outputs SARIF 2.1.0, Markdown/CSV control mappings, and a tamper-evident MANIFEST.sha256."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" alt="LeastProof logo" width="28" height="28" />
+          <span>LeastProof</span>
+        </a>
+        <nav class="top-nav" aria-label="Primary">
+          <a href="/">Scanner</a>
+          <a href="/rules.html">36 Rules</a>
+          <a href="/leastproof-vs-aws-access-analyzer.html">vs Access Analyzer</a>
+          <a href="/aws-iam-policy-auditor.html">IAM</a>
+          <a href="/terraform-security-scanner.html">Terraform</a>
+          <a href="/cis-aws-v5-soc2-cc61-checklist.html">CIS v5 / SOC 2</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="https://github.com/oriancy/leastproof" target="_blank" rel="noopener">GitHub (MIT)</a>
+        </nav>
+        <a class="header-pro-cta" href="/go/pro" rel="noopener">Pro $49</a>
+      </div>
+    </header>
+
+    <main class="wrap" style="padding-top:28px;padding-bottom:48px;">
+      <nav aria-label="Breadcrumb" style="font-size:0.85rem;color:var(--ink-muted,#4b5563);margin-bottom:12px;">
+        <a href="/">Home</a> &rsaquo; <a href="/rules.html">36 Rules &amp; Guides</a> &rsaquo; <span>AWS IAM Least-Privilege CI Gate</span>
+      </nav>
+
+      <p style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted,#4b5563);margin:0 0 8px;">BOFU Implementation Guide · SOC 2 CC6.1 · CIS AWS v5 · LeastProof v1.1.0</p>
+      <h1>AWS IAM Least-Privilege CI Gate (Zero AWS Keys, Zero Uploads)</h1>
+
+      <div class="answer-capsule">
+        <strong>Direct answer:</strong> Waiting for AWS IAM Access Analyzer or CSPM alerts after <code>terraform apply</code> means overly permissive roles already exist in production. Add <code>oriancy/leastproof@v1</code> as a pull-request gate in GitHub Actions to block <code>IAM001</code>–<code>IAM018</code> escalation paths and <code>TF001</code>–<code>TF018</code> cloud misconfigurations offline — with <strong>zero AWS credentials in CI</strong> and SARIF 2.1.0 annotations mapped to SOC 2 CC6.1 and CIS AWS v5.
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box"><span class="meta-label">Rules Coverage</span><span class="meta-val">18 IAM + 18 Terraform (36 total)</span></div>
+        <div class="meta-box"><span class="meta-label">CLI Command</span><span class="meta-val">npx leastproof@1.1.0 audit</span></div>
+        <div class="meta-box"><span class="meta-label">GitHub Action</span><span class="meta-val">oriancy/leastproof@v1</span></div>
+        <div class="meta-box"><span class="meta-label">AWS Keys Needed</span><span class="meta-val">0 (100% static &amp; offline)</span></div>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/go/pro" rel="noopener">Unlock LeastProof Pro — $49 One-Time</a>
+        <a class="btn btn-secondary" href="/go/team" rel="noopener">Team Pack — $99 One-Time</a>
+        <a class="btn btn-secondary" href="/">Test IAM Policy in Browser (0 Upload)</a>
+      </div>
+
+      <h2>1. Privilege Escalation Caught Before Merge (<code>IAM003</code> &amp; <code>IAM006</code>)</h2>
+      <div class="diff-grid">
+        <div class="code-card code-card-bad">
+          <div class="code-card-head"><span>Vulnerable Policy (Fails IAM003 &amp; IAM006)</span><span>Critical</span></div>
+          <pre><code>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["iam:PassRole", "lambda:CreateFunction"],
+      "Resource": "*"
+    }
+  ]
+}
+// + OIDC trust policy allowing "token.actions.githubusercontent.com:sub": "repo:acme/*"</code></pre>
+        </div>
+        <div class="code-card code-card-good">
+          <div class="code-card-head"><span>Scoped Least-Privilege Policy</span><span>Pass</span></div>
+          <pre><code>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::123456789012:role/app-lambda-exec",
+      "Condition": {
+        "StringEquals": { "iam:PassedToService": "lambda.amazonaws.com" }
+      }
+    }
+  ]
+}</code></pre>
+        </div>
+      </div>
+
+      <h2>2. Run Locally Before Pushing Infrastructure Changes</h2>
+      <pre class="cli-box"><code># 1. Free local audit of IAM JSON policies and Terraform (*.tf) modules
+npx leastproof@1.1.0 audit ./infra --format text --fail-on high
+
+# 2. List all 36 IAM &amp; Terraform rules with SOC 2 / CIS mappings
+npx leastproof@1.1.0 rules
+
+# 3. Generate SARIF 2.1.0 + SHA-256 SOC 2 CC6.1 Auditor Pack (Pro)
+npx leastproof@1.1.0 audit ./infra \
+  --format sarif \
+  --out ./leastproof-pack \
+  --license "$LEASTPROOF_LICENSE_KEY"</code></pre>
+
+      <h2>3. Drop-In GitHub Actions PR Gate (Zero AWS Credentials)</h2>
+      <pre class="cli-box"><code>name: AWS IAM Least-Privilege CI Gate
+on:
+  pull_request:
+    paths: ["infra/**", "iam/**", "**/*.tf", "**/*policy*.json"]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  leastproof-iam-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Audit AWS IAM &amp; Terraform offline (0 AWS keys)
+        uses: oriancy/leastproof@v1 # pin to full 40-char commit SHA in production
+        with:
+          path: "./infra"
+          fail-on: "high"
+          format: "sarif"
+          sarif-file: "leastproof.sarif"
+          license-key: ${{ secrets.LEASTPROOF_LICENSE_KEY }}
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@ff0a06e83cb2de871e5a09832bc6a81e7276941f # v3.28.11
+        with:
+          sarif_file: leastproof.sarif</code></pre>
+
+      <h2>4. High-Impact IAM Rules Enforced by This Gate</h2>
+      <div class="table-wrap">
+        <table class="vs-table">
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Severity</th>
+              <th>Violation Blocked</th>
+              <th>Compliance Mapping</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="/rules/iam001.html"><code>IAM001</code></a></td>
+              <td>CRITICAL</td>
+              <td>Full admin wildcard (<code>Action: "*"</code> on <code>Resource: "*"</code>)</td>
+              <td>SOC 2 CC6.1/CC6.3 · CIS 1.16</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam003.html"><code>IAM003</code></a></td>
+              <td>CRITICAL</td>
+              <td>Unscoped <code>iam:PassRole</code> privilege escalation path</td>
+              <td>SOC 2 CC6.1/CC6.3 · CIS 1.16</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam006.html"><code>IAM006</code></a></td>
+              <td>CRITICAL</td>
+              <td>GitHub Actions OIDC trust missing strict <code>sub</code> repository guard</td>
+              <td>SOC 2 CC6.1/CC6.6 · CIS 1.16</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam007.html"><code>IAM007</code></a></td>
+              <td>HIGH</td>
+              <td>Cross-account <code>sts:AssumeRole</code> without <code>ExternalId</code> / condition</td>
+              <td>SOC 2 CC6.1/CC6.6 · CIS 1.16</td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam012.html"><code>IAM012</code></a></td>
+              <td>HIGH</td>
+              <td>Unscoped <code>kms:Decrypt</code> / <code>GetSecretValue</code> on <code>*</code></td>
+              <td>SOC 2 CC6.1/CC6.7 · CIS 1.16</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pro-strip">
+        <div>
+          <strong>Enforce SOC 2 CC6.1 &amp; CIS AWS v5 in CI Without a $20k CSPM</strong>
+          <p style="margin:4px 0 0;font-size:0.9rem;color:var(--ink-muted,#4b5563);">One-time Polar.sh license · SARIF 2.1.0 + PR comment + SHA-256 Evidence Pack · 14-day refund guarantee.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a class="btn btn-primary" href="/go/pro" rel="noopener">Solo Pro — $49</a>
+          <a class="btn btn-secondary" href="/go/team" rel="noopener">Team Pack — $99</a>
+          <a class="btn btn-secondary" href="/go/quartet" rel="noopener">All 4 DevSecOps CLIs — $111.20 (-20%)</a>
+        </div>
+      </div>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>How does LeastProof compare to AWS IAM Access Analyzer?</h3>
+          <p>IAM Access Analyzer requires live AWS API credentials and mostly flags unused permissions after deployment. LeastProof runs offline in CI with 0 AWS keys to stop wildcards, escalation paths, and Terraform misconfigurations before merge. See our <a href="/leastproof-vs-aws-access-analyzer.html">full comparison</a>.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does LeastProof work on both standalone IAM JSON policies and HCL Terraform files?</h3>
+          <p>Yes. It parses raw IAM policy JSON documents, inline <code>jsonencode(...)</code> blocks inside <code>*.tf</code> files, and <code>data "aws_iam_policy_document"</code> HCL blocks natively.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can we also verify the GitHub Actions workflow side of OIDC federation?</h3>
+          <p>Yes. Pair LeastProof <code>IAM006</code> with <a href="https://runnerproof.oriancy.com/guides/github-actions-oidc-hardening.html">RunnerProof (GHA022/GHA023)</a> so both the GitHub workflow YAML and the AWS IAM trust policy enforce strict least privilege.</p>
+        </div>
+      </div>
+
+      <p style="font-size:0.92rem;color:var(--ink-muted,#4b5563);">
+        Related guide: <a href="/guides/terraform-iam-wildcard-audit-local.html">Local Terraform IAM Wildcard &amp; HCL Security Audit Guide &rarr;</a>
+      </p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-row" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;">
+          <div>
+            © 2026 <a href="https://oriancy.com/">Oriancy</a> · <a href="https://oriancy.com/legal.html">Legal notice</a> · <a href="mailto:support@oriancy.com">support@oriancy.com</a>
+          </div>
+          <div class="footer-links">
+            <a href="/rules.html">36 Rules Hub</a>
+            <a href="/guides/aws-iam-least-privilege-ci-gate.html">IAM CI Gate Guide</a>
+            <a href="/guides/terraform-iam-wildcard-audit-local.html">Terraform Wildcard Guide</a>
+            <a href="/leastproof-vs-aws-access-analyzer.html">vs Access Analyzer</a>
+            <a href="/aws-iam-policy-auditor.html">IAM Rules</a>
+            <a href="/terraform-security-scanner.html">Terraform Rules</a>
+            <a href="/privacy.html">Privacy</a>
+            <a href="/support.html">Support</a>
+            <a href="/rss.xml">RSS</a>
+            <a href="/llms.txt">llms.txt</a>
+          </div>
+        </div>
+        <div class="oriancy-suite-bridge" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border,#e5e7eb);font-size:0.86rem;color:var(--ink-muted,#4b5563);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;">
+          <strong>Oriancy Suite:</strong>
+          <a href="https://oriancy.com/">Oriancy Hub</a>
+          <a href="https://stackguard.oriancy.com/">StackGuard</a>
+          <a href="https://complyproof.oriancy.com/">ComplyProof</a>
+          <a href="https://runnerproof.oriancy.com/">RunnerProof</a>
+          <a href="https://leastproof.oriancy.com/">LeastProof</a>
+          <a href="https://freshguard.oriancy.com/">FreshGuard (Confluence)</a>
+          <a href="https://dutyproof.oriancy.com/">DutyProof (Jira SoD)</a>
+          <a href="https://incidentproof.oriancy.com/">IncidentProof (JSM DORA)</a>
+          <a href="https://stackblueprint.oriancy.com/">StackBlueprint (n8n)</a>
+          <a href="https://ledgerandlaw.oriancy.com/">Ledger &amp; Law</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

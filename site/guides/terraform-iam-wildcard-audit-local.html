@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Terraform IAM Wildcard Audit Locally (Zero Uploads, Zero Plan) | LeastProof</title>
+    <meta name="description" content="Audit Terraform (*.tf) IAM wildcards (IAM001–IAM017) and AWS IaC risks (TF001–TF018) locally in under 1 second with zero terraform init or AWS keys using LeastProof v1.1.0." />
+    <link rel="canonical" href="https://leastproof.oriancy.com/guides/terraform-iam-wildcard-audit-local.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LeastProof" />
+    <meta property="og:url" content="https://leastproof.oriancy.com/guides/terraform-iam-wildcard-audit-local.html" />
+    <meta property="og:title" content="Terraform IAM Wildcard Audit Locally (Zero Uploads, Zero Plan)" />
+    <meta property="og:description" content="Catch IAM wildcards, hardcoded AKIA keys (TF001), public S3 buckets (TF006), and IMDSv1 (TF009) locally in Terraform *.tf files with LeastProof v1.1.0." />
+    <meta property="og:image" content="https://leastproof.oriancy.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Terraform IAM Wildcard Audit Locally (Zero Uploads, Zero Plan)" />
+    <meta name="twitter:description" content="Audit Terraform IAM wildcards and 18 AWS HCL security rules locally with LeastProof v1.1.0 (0 AWS keys, 0 uploads)." />
+    <meta name="twitter:image" content="https://leastproof.oriancy.com/og.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .answer-capsule { border-left:4px solid #141413; padding:14px 18px; background:var(--surface,#fff); border-radius:0 8px 8px 0; margin:16px 0 22px; font-size:0.98rem; line-height:1.58; }
+      .meta-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin:16px 0 24px; }
+      .meta-box { border:1px solid var(--border,#e5e7eb); border-radius:8px; padding:11px 13px; background:var(--surface,#fff); }
+      .meta-label { font-size:0.74rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-muted,#4b5563); display:block; margin-bottom:4px; }
+      .meta-val { font-weight:600; font-size:0.92rem; color:var(--ink,#111827); word-break:break-word; }
+      .diff-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin:18px 0 26px; }
+      .code-card { border:1px solid var(--border,#e5e7eb); border-radius:10px; overflow:hidden; background:var(--surface,#fff); }
+      .code-card-head { padding:9px 14px; font-size:0.82rem; font-weight:700; border-bottom:1px solid var(--border,#e5e7eb); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+      .code-card-bad .code-card-head { background:#fef2f2; color:#991b1b; }
+      .code-card-good .code-card-head { background:#ecfdf5; color:#065f46; }
+      .code-card pre { margin:0; padding:14px; overflow-x:auto; font-size:0.83rem; line-height:1.5; background:#141413; color:#f7f5f0; }
+      .cli-box { background:#141413; color:#f7f5f0; padding:14px 16px; border-radius:10px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.84rem; line-height:1.55; margin:12px 0 20px; }
+      .table-wrap { overflow-x:auto; margin:16px 0 24px; }
+      .vs-table { width:100%; border-collapse:collapse; background:var(--surface,#fff); border:1px solid var(--border,#e5e7eb); border-radius:10px; overflow:hidden; font-size:0.9rem; }
+      .vs-table th, .vs-table td { padding:10px 12px; border-bottom:1px solid var(--border,#e5e7eb); text-align:left; vertical-align:top; }
+      .vs-table th { background:var(--bg,#f3f4f6); font-weight:700; }
+      .pro-strip { border:1px solid var(--border,#d1d5db); border-radius:12px; padding:18px 20px; background:var(--surface,#fff); margin:28px 0; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; }
+      .cta-row { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 24px; }
+      .faq-list { display:grid; gap:12px; margin:16px 0 26px; }
+      .faq-item { border:1px solid var(--border,#e5e7eb); border-radius:10px; padding:14px 16px; background:var(--surface,#fff); }
+      .faq-item h3 { margin:0 0 6px; font-size:1rem; }
+      .faq-item p { margin:0; font-size:0.93rem; line-height:1.55; color:var(--ink-muted,#374151); }
+    </style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Terraform IAM Wildcard Audit Locally (Zero Uploads, Zero terraform init)",
+      "description": "How platform engineers audit Terraform (*.tf) IAM wildcards (IAM001, IAM002, IAM009, IAM011) and AWS infrastructure misconfigurations (TF001–TF018) locally in under 1 second using LeastProof v1.1.0.",
+      "url": "https://leastproof.oriancy.com/guides/terraform-iam-wildcard-audit-local.html",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://oriancy.com/#organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/",
+        "logo": "https://oriancy.com/og.png"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://oriancy.com/#organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/",
+        "logo": "https://oriancy.com/og.png"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "LeastProof",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Linux, macOS, Windows, Web",
+      "softwareVersion": "1.1.0",
+      "url": "https://leastproof.oriancy.com/",
+      "offers": {
+        "@type": "Offer",
+        "price": "49",
+        "priceCurrency": "USD",
+        "url": "https://leastproof.oriancy.com/go/pro"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://leastproof.oriancy.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Terraform IAM Wildcard Audit Locally", "item": "https://leastproof.oriancy.com/guides/terraform-iam-wildcard-audit-local.html" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does LeastProof require terraform init, terraform plan, or Python runtimes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. LeastProof is a single zero-dependency Node.js CLI (npx leastproof@1.1.0) that parses HCL (*.tf) and IAM JSON directly on disk without initializing remote Terraform state or downloading providers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can LeastProof catch IAM wildcards hidden inside Terraform jsonencode() or aws_iam_policy_document blocks?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. LeastProof inspects heredoc JSON, jsonencode() expressions, aws_iam_policy_document data sources, and managed policy attachments like AdministratorAccess (IAM009) or static aws_iam_access_key resources (IAM011)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What non-IAM Terraform misconfigurations are audited alongside wildcards?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Rules TF001–TF018 check hardcoded AKIA access keys (TF001), open SSH/RDP/DB security groups (TF002–TF004), public RDS/S3 buckets (TF005–TF006), missing encryption (TF007–TF010), IMDSv1 (TF009), and disabled CloudTrail/KMS rotation (TF011–TF012)."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" alt="LeastProof logo" width="28" height="28" />
+          <span>LeastProof</span>
+        </a>
+        <nav class="top-nav" aria-label="Primary">
+          <a href="/">Scanner</a>
+          <a href="/rules.html">36 Rules</a>
+          <a href="/leastproof-vs-aws-access-analyzer.html">vs Access Analyzer</a>
+          <a href="/aws-iam-policy-auditor.html">IAM</a>
+          <a href="/terraform-security-scanner.html">Terraform</a>
+          <a href="/cis-aws-v5-soc2-cc61-checklist.html">CIS v5 / SOC 2</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="https://github.com/oriancy/leastproof" target="_blank" rel="noopener">GitHub (MIT)</a>
+        </nav>
+        <a class="header-pro-cta" href="/go/pro" rel="noopener">Pro $49</a>
+      </div>
+    </header>
+
+    <main class="wrap" style="padding-top:28px;padding-bottom:48px;">
+      <nav aria-label="Breadcrumb" style="font-size:0.85rem;color:var(--ink-muted,#4b5563);margin-bottom:12px;">
+        <a href="/">Home</a> &rsaquo; <a href="/terraform-security-scanner.html">Terraform Security</a> &rsaquo; <span>Local IAM Wildcard Audit</span>
+      </nav>
+
+      <p style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted,#4b5563);margin:0 0 8px;">BOFU Implementation Guide · Terraform HCL · LeastProof v1.1.0</p>
+      <h1>How to Audit Terraform IAM Wildcards Locally (Zero Plan, Zero Uploads)</h1>
+
+      <div class="answer-capsule">
+        <strong>Direct answer:</strong> Heavy Python IaC scanners take minutes to boot and still miss IAM privilege-escalation chains buried inside Terraform <code>jsonencode()</code> blocks. Run <code>npx leastproof@1.1.0 audit ./terraform --fail-on high</code> locally to catch <code>Action: "*"</code> (<code>IAM001</code>), service wildcards like <code>s3:*</code>/<code>iam:*</code> (<code>IAM002</code>), <code>AdministratorAccess</code> attachments (<code>IAM009</code>), and 18 AWS Terraform checks (<code>TF001</code>–<code>TF018</code>) in under 1 second with zero state access.
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box"><span class="meta-label">Scan Speed</span><span class="meta-val">&lt; 1s (0 Python / 0 tf init)</span></div>
+        <div class="meta-box"><span class="meta-label">CLI Command</span><span class="meta-val">npx leastproof@1.1.0 audit</span></div>
+        <div class="meta-box"><span class="meta-label">GitHub Action</span><span class="meta-val">oriancy/leastproof@v1</span></div>
+        <div class="meta-box"><span class="meta-label">Data Privacy</span><span class="meta-val">0 bytes uploaded</span></div>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/go/pro" rel="noopener">Unlock LeastProof Pro — $49 One-Time</a>
+        <a class="btn btn-secondary" href="/go/team" rel="noopener">Team Pack — $99 One-Time</a>
+        <a class="btn btn-secondary" href="/leastproof-vs-checkov.html">Compare vs Checkov</a>
+      </div>
+
+      <h2>1. Vulnerable vs. Hardened Terraform IAM HCL</h2>
+      <div class="diff-grid">
+        <div class="code-card code-card-bad">
+          <div class="code-card-head"><span>Vulnerable Terraform (IAM002, IAM011, TF006)</span><span>Critical / High</span></div>
+          <pre><code>resource "aws_iam_access_key" "ci_bot" { user = "ci-bot" } # IAM011
+
+resource "aws_iam_policy" "app_s3" {
+  name = "app-s3-access"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["s3:*", "kms:Decrypt"]    # IAM002 + IAM012
+      Resource = "*"
+    }]
+  })
+}</code></pre>
+        </div>
+        <div class="code-card code-card-good">
+          <div class="code-card-head"><span>Hardened Least-Privilege Terraform</span><span>0 Findings</span></div>
+          <pre><code>resource "aws_iam_policy" "app_s3" {
+  name = "app-s3-invoices-rw"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:PutObject"]
+        Resource = "${aws_s3_bucket.invoices.arn}/*"
+        Condition = { Bool = { "aws:SecureTransport" = "true" } }
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt", "kms:GenerateDataKey"]
+        Resource = aws_kms_key.invoices.arn
+      }
+    ]
+  })
+}</code></pre>
+        </div>
+      </div>
+
+      <h2>2. Local Workstation &amp; Pre-Commit Audit Commands</h2>
+      <pre class="cli-box"><code># 1. Instant local audit of Terraform modules (MIT free tier)
+npx leastproof@1.1.0 audit ./terraform --format text --fail-on high
+
+# 2. Export a formatted PR comment or Markdown review table (Pro)
+npx leastproof@1.1.0 audit ./terraform --format pr-comment \
+  --license "$LEASTPROOF_LICENSE_KEY"
+
+# 3. Generate full SOC 2 CC6.1 / CIS AWS v5 Auditor Pack + MANIFEST.sha256 (Pro)
+npx leastproof@1.1.0 audit ./terraform --out ./tf-auditor-pack \
+  --license "$LEASTPROOF_LICENSE_KEY"</code></pre>
+
+      <h2>3. GitHub Actions Terraform Wildcard Gate</h2>
+      <pre class="cli-box"><code>name: Terraform IAM Wildcard &amp; CIS Gate
+on:
+  pull_request:
+    paths: ["**/*.tf"]
+
+permissions:
+  contents: read
+
+jobs:
+  terraform-leastproof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Audit Terraform IAM wildcards &amp; AWS CIS v5 rules
+        uses: oriancy/leastproof@v1 # pin to full 40-char commit SHA in production
+        with:
+          path: "./terraform"
+          fail-on: "high"
+          format: "json"</code></pre>
+
+      <h2>4. Top Terraform &amp; IAM Wildcard Rules Detected Locally</h2>
+      <div class="table-wrap">
+        <table class="vs-table">
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Severity</th>
+              <th>Terraform / IAM Pattern Flagged</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="/rules/iam002.html"><code>IAM002</code></a></td>
+              <td>CRITICAL</td>
+              <td>Service wildcards (<code>iam:*</code>, <code>sts:*</code>, <code>kms:*</code>, <code>s3:*</code>, <code>ec2:*</code>) on <code>*</code></td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam009.html"><code>IAM009</code></a></td>
+              <td>HIGH</td>
+              <td>Direct attachment of <code>AdministratorAccess</code> / <code>PowerUserAccess</code> / <code>IAMFullAccess</code></td>
+            </tr>
+            <tr>
+              <td><a href="/rules/iam011.html"><code>IAM011</code></a></td>
+              <td>HIGH</td>
+              <td>Long-lived static IAM user access key provisioned via <code>aws_iam_access_key</code></td>
+            </tr>
+            <tr>
+              <td><a href="/rules/tf001.html"><code>TF001</code></a></td>
+              <td>CRITICAL</td>
+              <td>Hardcoded AWS <code>AKIA...</code> key or plaintext secret inside <code>*.tf</code></td>
+            </tr>
+            <tr>
+              <td><a href="/rules/tf006.html"><code>TF006</code></a></td>
+              <td>CRITICAL</td>
+              <td>S3 bucket public ACL or missing full <code>aws_s3_bucket_public_access_block</code></td>
+            </tr>
+            <tr>
+              <td><a href="/rules/tf009.html"><code>TF009</code></a></td>
+              <td>HIGH</td>
+              <td>EC2 instance / launch template allowing IMDSv1 (<code>http_tokens != "required"</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pro-strip">
+        <div>
+          <strong>Audit Unlimited Terraform Modules &amp; Export Auditor Packs — One-Time License</strong>
+          <p style="margin:4px 0 0;font-size:0.9rem;color:var(--ink-muted,#4b5563);">Zero cloud SaaS connectors · Instant Polar.sh VAT invoice · 14-day money-back guarantee.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a class="btn btn-primary" href="/go/pro" rel="noopener">Solo Pro — $49</a>
+          <a class="btn btn-secondary" href="/go/team" rel="noopener">Team Pack — $99</a>
+          <a class="btn btn-secondary" href="/go/quartet" rel="noopener">Quartet Bundle — $111.20 (-20%)</a>
+        </div>
+      </div>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>Why audit Terraform locally instead of waiting for a remote plan?</h3>
+          <p>Local auditing takes under 1 second, requires zero AWS credentials or remote state locks, and catches wildcards during pre-commit or PR review before credentials ever touch a runner.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does LeastProof replace Checkov or complement it?</h3>
+          <p>Teams use LeastProof as an ultra-fast IAM escalation &amp; CIS AWS v5 gate (zero Python dependencies, built-in SOC 2 CC6.1 SHA-256 auditor packs). See our <a href="/leastproof-vs-checkov.html">LeastProof vs. Checkov benchmark</a>.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can we bundle LeastProof with GitHub Actions &amp; AI-BOM auditing?</h3>
+          <p>Yes. The <a href="/go/quartet" rel="noopener">Oriancy DevSecOps Quartet</a> unlocks LeastProof, RunnerProof, ComplyProof, and StackGuard under one offline <code>ORIQ-*</code> license key.</p>
+        </div>
+      </div>
+
+      <p style="font-size:0.92rem;color:var(--ink-muted,#4b5563);">
+        Related guide: <a href="/guides/aws-iam-least-privilege-ci-gate.html">AWS IAM Least-Privilege CI Gate With Zero AWS Keys &rarr;</a>
+      </p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-row" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;">
+          <div>
+            © 2026 <a href="https://oriancy.com/">Oriancy</a> · <a href="https://oriancy.com/legal.html">Legal notice</a> · <a href="mailto:support@oriancy.com">support@oriancy.com</a>
+          </div>
+          <div class="footer-links">
+            <a href="/rules.html">36 Rules Hub</a>
+            <a href="/guides/aws-iam-least-privilege-ci-gate.html">IAM CI Gate Guide</a>
+            <a href="/guides/terraform-iam-wildcard-audit-local.html">Terraform Wildcard Guide</a>
+            <a href="/leastproof-vs-aws-access-analyzer.html">vs Access Analyzer</a>
+            <a href="/aws-iam-policy-auditor.html">IAM Rules</a>
+            <a href="/terraform-security-scanner.html">Terraform Rules</a>
+            <a href="/privacy.html">Privacy</a>
+            <a href="/support.html">Support</a>
+            <a href="/rss.xml">RSS</a>
+            <a href="/llms.txt">llms.txt</a>
+          </div>
+        </div>
+        <div class="oriancy-suite-bridge" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border,#e5e7eb);font-size:0.86rem;color:var(--ink-muted,#4b5563);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;">
+          <strong>Oriancy Suite:</strong>
+          <a href="https://oriancy.com/">Oriancy Hub</a>
+          <a href="https://stackguard.oriancy.com/">StackGuard</a>
+          <a href="https://complyproof.oriancy.com/">ComplyProof</a>
+          <a href="https://runnerproof.oriancy.com/">RunnerProof</a>
+          <a href="https://leastproof.oriancy.com/">LeastProof</a>
+          <a href="https://freshguard.oriancy.com/">FreshGuard (Confluence)</a>
+          <a href="https://dutyproof.oriancy.com/">DutyProof (Jira SoD)</a>
+          <a href="https://incidentproof.oriancy.com/">IncidentProof (JSM DORA)</a>
+          <a href="https://stackblueprint.oriancy.com/">StackBlueprint (n8n)</a>
+          <a href="https://ledgerandlaw.oriancy.com/">Ledger &amp; Law</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
