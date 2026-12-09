@@ -10,26 +10,30 @@
 
 **0-upload local AWS IAM JSON & Terraform (`*.tf`) least-privilege security auditor (`36` deterministic rules · SOC 2 CC6.1 / CIS AWS Benchmark v5.0 / ISO 27001).**
 
-> **[Try Free 0-Upload Browser Scanner (All 36 Rules, 0 AWS Creds)](https://leastproof.oriancy.com/)** · **[Browse All 36 Rules (`/rules.html`)](https://leastproof.oriancy.com/rules.html)** · **[LeastProof vs AWS Access Analyzer & Checkov](https://leastproof.oriancy.com/leastproof-vs-aws-access-analyzer.html)** · **[Unlock Pro Pack ($49 Solo / $99 Team · Polar.sh)](https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ)**
+> **[Try Free 0-Upload Browser Scanner (All 36 Rules, 0 AWS Creds)](https://leastproof.oriancy.com/#scanner)** · **[Browse All 36 Rules (`/rules.html`)](https://leastproof.oriancy.com/rules.html)** · **[LeastProof vs AWS Access Analyzer & Checkov](https://leastproof.oriancy.com/leastproof-vs-aws-access-analyzer.html)** · **[Compare Free vs. Pro Pack](https://leastproof.oriancy.com/#pricing)**
 
 *(0 bytes uploaded · 0 AWS credentials · verifiable `0` network requests during scan in DevTools)*
 
 ---
 
-## Free Core (MIT) vs. Pro Auditor Pack ($49 Solo / $99 Team)
+## Free (MIT Open Source) vs. Pro / Team Pack (One-Time License, Zero Subscription)
 
-| Capability | Free MIT Core & Browser (`$0`) | Pro Solo (`$49` one-time) | Team SOC 2 CC6.1 (`$99` one-time) |
+All 36 IAM and Terraform rules, cross-file correlation, the 0-upload browser auditor, and the local CLI are MIT-licensed and free to run with zero AWS credentials. Optional Pro and Team packs add SARIF 2.1.0, SOC 2 CC6.1 / CIS AWS v5.0 auditor evidence, and hardened Terraform modules under a one-time license.
+
+| Capability | Free (MIT Open Source · `$0`) | Pro Solo (`$49` one-time) | Team SOC 2 CC6.1 (`$99` one-time) |
 |---|:---:|:---:|:---:|
-| All `36` rules (`IAM001–IAM018` + `TF001–TF018`) with cross-file correlation | Yes | Yes | Yes |
-| 0-upload browser auditor + remediation patch diff + signed SHA-256 JSON summary | Yes | Yes | Yes |
-| Local MIT CLI (`node dist/cli.js audit .`, 0 runtime deps) & GitHub Action | Yes | Yes | Yes |
-| SARIF 2.1.0 export for GitHub Code Scanning | — | Yes | Yes |
-| SOC 2 CC6.1 / CIS AWS v5.0 / ISO 27001 Auditor Markdown + Safe CSV + `MANIFEST.sha256` | — | Yes | Yes |
-| Activations (workstations + CI runners, 14-day offline grace) | Unlimited | 3 | 15 |
-| SOC 2 CC6.1 matrix, hardened GitHub OIDC & S3/RDS/VPC `.tf` modules (`0` findings), 14 RFP answers & PR gate | — | — | Yes |
-| **Checkout (Polar.sh, one-time)** | [Launch Web Scanner](https://leastproof.oriancy.com/) | [Buy Solo — $49](https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ) | [Buy Team — $99](https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs) |
+| All `36` rules (`IAM001–IAM018` + `TF001–TF018`) with cross-file correlation | Included | Included | Included |
+| 0-upload browser auditor + remediation patch diff + SHA-256 JSON summary | Included | Included | Included |
+| Local MIT CLI (`leastproof audit .`, 0 runtime deps) & GitHub Action | Included | Included | Included |
+| SARIF 2.1.0 export for GitHub Code Scanning | — | Included | Included |
+| SOC 2 CC6.1 / CIS AWS v5.0 / ISO 27001 Auditor Markdown + Safe CSV + `MANIFEST.sha256` | — | Included | Included |
+| SOC 2 CC6.1 matrix, hardened GitHub OIDC & S3/RDS/VPC `.tf` modules, 14 RFP answers & PR gate | — | — | Included |
+| Activations (workstations + CI runners, 14-day offline grace) | Unlimited (MIT) | 3 seats | 15 seats |
 
-- **Oriancy DevSecOps Quartet Bundle** ([StackGuard](https://github.com/oriancy/stackguard) + [ComplyProof](https://github.com/oriancy/complyproof) + [RunnerProof](https://github.com/oriancy/runnerproof) + LeastProof): [Solo `$139` (save `$47`)](https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y) · [Team `$249` (save `$147`)](https://buy.polar.sh/polar_cl_hnJpkutnVnBghDVEi8mMHl9kWItLkTCf6kN440UiWh1) · Instant Polar.sh MoR VAT invoice · **14-day money-back guarantee**.
+- **Free browser scanner:** [leastproof.oriancy.com/#scanner](https://leastproof.oriancy.com/#scanner)
+- **Full tier details & Pro / Team licensing (`$49` Solo / `$99` Team):** [leastproof.oriancy.com/#pricing](https://leastproof.oriancy.com/#pricing)
+- **Oriancy DevSecOps Quartet Bundle** ([StackGuard](https://github.com/oriancy/stackguard) + [ComplyProof](https://github.com/oriancy/complyproof) + [RunnerProof](https://github.com/oriancy/runnerproof) + LeastProof — all 4 CLIs & auditor packs, one-time): `$139` Solo (3 seats) / `$249` Team (15 seats) — details at [leastproof.oriancy.com/#pricing](https://leastproof.oriancy.com/#pricing).
+- **Billing terms:** One-time license via Polar.sh (Merchant of Record, VAT/Sales Tax invoice, 14-day refund policy, zero recurring fees).
 
 ---
 
