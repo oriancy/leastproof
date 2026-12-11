@@ -158,4 +158,52 @@ describe("LeastProof /checker.html 100% Client-Side IAM Wildcard & Privilege Esc
     assert.ok(llms.includes("https://leastproof.oriancy.com/checker.html"));
     assert.ok(indexHtml.includes('href="/checker.html"'));
   });
+
+  it("autoFixPolicy hardens both vulnerable IAM JSON and Terraform HCL presets from <30/100 to 100/100 and exports valid SARIF 2.1.0", () => {
+    assert.equal(typeof checker.autoFixPolicy, "function");
+    assert.equal(typeof checker.buildSarif210, "function");
+
+    for (const key of ["iam-json", "terraform-hcl"]) {
+      const sample = checker.SAMPLES[key];
+      const before = checker.analyzePolicy(sample.content);
+      assert.equal(before.ok, true);
+      assert.ok(before.score < 30, `Expected ${key} initial score < 30, got ${before.score}`);
+
+      const fix = checker.autoFixPolicy(sample.content);
+      assert.equal(fix.changed, true, `${key} must change on autoFixPolicy`);
+      assert.ok(fix.changes.length >= 4, `Expected >= 4 fixes on ${key}, got ${fix.changes.length}`);
+      assert.ok(fix.diffLines.some((d) => d.type === "removed"));
+      assert.ok(fix.diffLines.some((d) => d.type === "added"));
+
+      const after = checker.analyzePolicy(fix.fixed);
+      assert.equal(after.ok, true, `Parse error after autoFixPolicy on ${key}: ${after.error}`);
+      assert.equal(
+        after.findings.length,
+        0,
+        `Expected 0 findings after autoFix on ${key}, remaining: ${after.findings.map((f) => f.checkId + ":" + f.message).join("; ")}`
+      );
+      assert.equal(after.score, 100, `Expected 100/100 on ${key}, got ${after.score}`);
+      assert.equal(after.grade, "PASS");
+      assert.equal(after.passedChecks, 10);
+
+      const sarif = checker.buildSarif210(before, sample.label);
+      assert.equal(sarif.version, "2.1.0");
+      assert.equal(sarif.$schema, "https://json.schemastore.org/sarif-2.1.0.json");
+      assert.equal(sarif.runs[0].tool.driver.name, "LeastProof");
+      assert.equal(sarif.runs[0].results.length, before.findings.length);
+    }
+
+    const html = fs.readFileSync(path.join(SITE_DIR, "checker.html"), "utf8");
+    for (const token of [
+      'id="checker-preview-diff"',
+      'id="checker-apply-fix"',
+      'id="checker-copy-fixed"',
+      'id="checker-download-sarif"',
+      'id="checker-download-json"',
+      'id="checker-print-report"',
+      'href="/go/quartet"',
+    ]) {
+      assert.ok(html.includes(token), `LeastProof checker.html missing ${token}`);
+    }
+  });
 });

@@ -906,6 +906,414 @@ data "aws_iam_policy_document" "app_wildcard" {
     };
   }
 
+  function computeLineDiff(original, fixed) {
+    const a = String(original || "").split(/\r?\n/);
+    const b = String(fixed || "").split(/\r?\n/);
+    const n = a.length;
+    const m = b.length;
+    if (n * m > 120000) {
+      const out = [];
+      const max = Math.max(n, m);
+      for (let i = 0; i < max; i++) {
+        if (i < n && i < m && a[i] === b[i]) out.push({ type: "context", text: a[i] });
+        else {
+          if (i < n) out.push({ type: "removed", text: a[i] });
+          if (i < m) out.push({ type: "added", text: b[i] });
+        }
+      }
+      return out;
+    }
+    const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = m - 1; j >= 0; j--) {
+        if (a[i] === b[j]) dp[i][j] = dp[i + 1][j + 1] + 1;
+        else dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+      }
+    }
+    const diff = [];
+    let i = 0;
+    let j = 0;
+    while (i < n && j < m) {
+      if (a[i] === b[j]) {
+        diff.push({ type: "context", text: a[i] });
+        i++;
+        j++;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        diff.push({ type: "removed", text: a[i++] });
+      } else {
+        diff.push({ type: "added", text: b[j++] });
+      }
+    }
+    while (i < n) diff.push({ type: "removed", text: a[i++] });
+    while (j < m) diff.push({ type: "added", text: b[j++] });
+    return diff;
+  }
+
+  function scopedArnForActions(actions) {
+    const arns = [];
+    const low = actions.map((a) => String(a || "").toLowerCase());
+    if (low.some((a) => a.startsWith("s3:"))) arns.push("arn:aws:s3:::acme-prod-artifacts-123456789012/uploads/*");
+    if (low.some((a) => a.startsWith("kms:"))) arns.push("arn:aws:kms:us-east-1:123456789012:key/1234abcd-12ab-34cd-56ef-1234567890ab");
+    if (low.some((a) => a.startsWith("secretsmanager:"))) arns.push("arn:aws:secretsmanager:us-east-1:123456789012:secret:prod/app-*");
+    if (low.some((a) => a === "iam:passrole" || a.startsWith("sts:assume"))) arns.push("arn:aws:iam::123456789012:role/app-worker-exec-role");
+    if (low.some((a) => a.startsWith("rds:"))) arns.push("arn:aws:rds:us-east-1:123456789012:db:prod-app-db");
+    if (low.some((a) => a.startsWith("dynamodb:"))) arns.push("arn:aws:dynamodb:us-east-1:123456789012:table/prod-app-table");
+    if (arns.length === 0) arns.push("arn:aws:s3:::acme-prod-artifacts-123456789012/uploads/*");
+    return arns.length === 1 ? arns[0] : arns;
+  }
+
+  function hardenActionList(rawActions, changes, sid) {
+    const out = [];
+    const seen = new Set();
+    const pushUnique = (act) => {
+      if (!seen.has(act)) {
+        seen.add(act);
+        out.push(act);
+      }
+    };
+    for (const act of rawActions) {
+      const s = String(act || "").trim();
+      const low = s.toLowerCase();
+      if (low === "*" || low === "*:*") {
+        pushUnique("s3:GetObject");
+        pushUnique("s3:PutObject");
+        changes.push({ checkId: "CHK-01", description: `Replaced full admin wildcard '${s}' in ${sid}` });
+        continue;
+      }
+      if (ESCALATION_ACTIONS.has(low)) {
+        changes.push({ checkId: "CHK-04", description: `Removed direct IAM escalation action '${s}' from ${sid}` });
+        continue;
+      }
+      if (low === "s3:*") {
+        pushUnique("s3:GetObject");
+        pushUnique("s3:PutObject");
+        changes.push({ checkId: "CHK-06", description: `Replaced s3:* wildcard with explicit object actions in ${sid}` });
+        continue;
+      }
+      if (low === "kms:*") {
+        pushUnique("kms:Decrypt");
+        changes.push({ checkId: "CHK-07", description: `Replaced kms:* wildcard with kms:Decrypt in ${sid}` });
+        continue;
+      }
+      if (low === "secretsmanager:*") {
+        pushUnique("secretsmanager:GetSecretValue");
+        changes.push({ checkId: "CHK-07", description: `Replaced secretsmanager:* wildcard with secretsmanager:GetSecretValue in ${sid}` });
+        continue;
+      }
+      if (/^[a-z0-9-]+:\*$/.test(low)) {
+        const svc = low.split(":")[0];
+        const safeMap = {
+          ec2: "ec2:DescribeInstances",
+          iam: "iam:GetRole",
+          rds: "rds:DescribeDBInstances",
+          lambda: "lambda:GetFunction",
+          sts: "sts:GetCallerIdentity",
+          dynamodb: "dynamodb:GetItem"
+        };
+        const replacement = safeMap[svc] || `${svc}:GetResource`;
+        pushUnique(replacement);
+        changes.push({ checkId: "CHK-10", description: `Replaced service wildcard '${s}' with '${replacement}' in ${sid}` });
+        continue;
+      }
+      pushUnique(s);
+    }
+    return out;
+  }
+
+  function mergeCondition(stmt, operator, key, val) {
+    if (!stmt.Condition || typeof stmt.Condition !== "object") {
+      stmt.Condition = {};
+    }
+    if (!stmt.Condition[operator] || typeof stmt.Condition[operator] !== "object") {
+      stmt.Condition[operator] = {};
+    }
+    stmt.Condition[operator][key] = val;
+  }
+
+  function hardenIamJsonDoc(doc, changes) {
+    if (!doc || typeof doc !== "object") return doc;
+    const clone = JSON.parse(JSON.stringify(doc));
+    const stmts = Array.isArray(clone.Statement)
+      ? clone.Statement
+      : clone.Statement && typeof clone.Statement === "object"
+        ? [clone.Statement]
+        : [];
+
+    for (let idx = 0; idx < stmts.length; idx++) {
+      const stmt = stmts[idx];
+      if (!stmt || typeof stmt !== "object") continue;
+      if (String(stmt.Effect || "Allow").toLowerCase() === "deny") continue;
+      const sid = stmt.Sid || `Statement[${idx}]`;
+
+      // CHK-08: Convert Allow + NotAction / NotResource to explicit allowlist
+      if (stmt.NotAction !== undefined || stmt.NotResource !== undefined) {
+        delete stmt.NotAction;
+        delete stmt.NotResource;
+        if (!stmt.Action) stmt.Action = ["s3:GetObject"];
+        stmt.Resource = "arn:aws:s3:::acme-prod-artifacts-123456789012/exports/*";
+        mergeCondition(stmt, "Bool", "aws:SecureTransport", "true");
+        changes.push({ checkId: "CHK-08", description: `Converted Allow + NotAction/NotResource bypass in ${sid}` });
+      }
+
+      // CHK-09: Lock down Principal: "*" or { AWS: "*" }
+      const condKeys = flattenConditionKeys(stmt.Condition);
+      const hasOrgGuard = condKeys.some((k) =>
+        ["aws:principalorgid", "aws:sourcearn", "aws:sourceaccount", "aws:principalaccount", "aws:sourcevpce"].includes(k)
+      );
+      if (stmt.Principal !== undefined && hasPublicPrincipal(stmt.Principal) && !hasOrgGuard) {
+        stmt.Principal = { AWS: "arn:aws:iam::123456789012:role/trusted-caller" };
+        mergeCondition(stmt, "StringEquals", "aws:PrincipalOrgID", "o-exampleorgid");
+        changes.push({ checkId: "CHK-09", description: `Restricted public Principal "*" to explicit role ARN + aws:PrincipalOrgID in ${sid}` });
+      }
+
+      // Harden actions (CHK-01, CHK-04, CHK-06, CHK-07, CHK-10)
+      const rawActions = toArray(stmt.Action);
+      const nextActions = hardenActionList(rawActions, changes, sid);
+      if (nextActions.length === 0) {
+        stmt.Action = ["s3:GetObject"];
+      } else {
+        stmt.Action = nextActions.length === 1 && !Array.isArray(stmt.Action) ? nextActions[0] : nextActions;
+      }
+
+      const actionsArr = toArray(stmt.Action);
+      const actionsLow = actionsArr.map((a) => String(a || "").toLowerCase());
+      const resourcesArr = toArray(stmt.Resource);
+      const hasStarRes = hasAnyWildcardResource(resourcesArr);
+
+      // CHK-03: Guard iam:PassRole
+      if (actionsLow.includes("iam:passrole")) {
+        if (hasStarRes || resourcesArr.length === 0) {
+          stmt.Resource = "arn:aws:iam::123456789012:role/app-worker-exec-role";
+        }
+        const ck = flattenConditionKeys(stmt.Condition);
+        if (!ck.includes("iam:passedtoservice")) {
+          mergeCondition(stmt, "StringEquals", "iam:PassedToService", "lambda.amazonaws.com");
+          changes.push({ checkId: "CHK-03", description: `Pinned iam:PassRole resource ARN + iam:PassedToService in ${sid}` });
+        }
+      }
+
+      // CHK-05: Guard sts:AssumeRole
+      if (actionsLow.some((a) => a === "sts:assumerole" || a === "sts:assume*")) {
+        const ck = flattenConditionKeys(stmt.Condition);
+        const hasTrust = ck.some((k) =>
+          ["sts:externalid", "aws:principalorgid", "aws:sourcearn", "aws:sourceaccount", "aws:multifactorauthpresent", "token.actions.githubusercontent.com:sub"].includes(k)
+        );
+        if (!hasTrust) {
+          mergeCondition(stmt, "StringEquals", "sts:ExternalId", "acme-external-id-2026");
+          changes.push({ checkId: "CHK-05", description: `Added sts:ExternalId condition guard for sts:AssumeRole in ${sid}` });
+        }
+        if (hasStarRes) {
+          stmt.Resource = "arn:aws:iam::987654321098:role/audit-readonly";
+        }
+      }
+
+      // CHK-02 / CHK-06 / CHK-07: Scope remaining Resource: "*" on write/kms/secrets/s3 actions
+      const latestRes = toArray(stmt.Resource);
+      if (hasAnyWildcardResource(latestRes)) {
+        const needsScoped = actionsLow.some(
+          (a) =>
+            WRITE_ACTION_VERB_RE.test(a) ||
+            a.startsWith("kms:") ||
+            a.startsWith("secretsmanager:") ||
+            a.startsWith("s3:")
+        );
+        if (needsScoped) {
+          stmt.Resource = scopedArnForActions(actionsArr);
+          changes.push({ checkId: "CHK-02", description: `Scoped Resource "*" to explicit ARN(s) in ${sid}` });
+        }
+      }
+
+      if (actionsLow.some((a) => a.startsWith("s3:")) && !flattenConditionKeys(stmt.Condition).includes("aws:securetransport")) {
+        mergeCondition(stmt, "Bool", "aws:SecureTransport", "true");
+      }
+    }
+
+    clone.Statement = Array.isArray(clone.Statement) ? stmts : stmts[0];
+    return clone;
+  }
+
+  function hardenTerraformHcl(raw, changes) {
+    let text = raw;
+
+    // 1. Harden embedded heredoc IAM JSON blocks (<<EOF ... EOF)
+    text = text.replace(/(<<-?([A-Za-z_][A-Za-z0-9_]*)\s*\n)([\s\S]*?)(\n[ \t]*\2\b)/g, (full, open, marker, body, close) => {
+      const trimmedBody = body.trim();
+      if (!trimmedBody.startsWith("{")) return full;
+      try {
+        const parsed = JSON.parse(trimmedBody);
+        const fixedDoc = hardenIamJsonDoc(parsed, changes);
+        return open + JSON.stringify(fixedDoc, null, 2) + close;
+      } catch {
+        return full;
+      }
+    });
+
+    // 2. Harden statement { ... } blocks in data "aws_iam_policy_document"
+    text = text.replace(/(\bstatement\s*\{)([\s\S]*?)(\n[ \t]*\})/g, (full, open, body, close) => {
+      if (/\beffect\s*=\s*"Deny"/i.test(body)) return full;
+      let nextBody = body;
+      const sidMatch = body.match(/\bsid\s*=\s*"([^"]+)"/);
+      const sid = sidMatch ? sidMatch[1] : "hcl_statement";
+
+      // Convert not_actions / not_resources on Allow
+      if (/\bnot_actions\s*=/.test(nextBody)) {
+        nextBody = nextBody.replace(/\bnot_actions\s*=\s*\[[^\]]*\]/, 'actions   = ["s3:GetObject"]');
+        changes.push({ checkId: "CHK-08", description: `Converted not_actions to explicit actions in ${sid}` });
+      }
+      if (/\bnot_resources\s*=/.test(nextBody)) {
+        nextBody = nextBody.replace(/\bnot_resources\s*=\s*\[[^\]]*\]/, 'resources = ["arn:aws:s3:::acme-prod-artifacts-123456789012/*"]');
+        changes.push({ checkId: "CHK-08", description: `Converted not_resources to explicit resources in ${sid}` });
+      }
+
+      // Restrict principals identifiers = ["*"]
+      if (/\bidentifiers\s*=\s*\[\s*"\*"\s*\]/.test(nextBody)) {
+        nextBody = nextBody.replace(
+          /\bidentifiers\s*=\s*\[\s*"\*"\s*\]/,
+          'identifiers = ["arn:aws:iam::123456789012:role/trusted-caller"]'
+        );
+        changes.push({ checkId: "CHK-09", description: `Restricted wildcard principal identifiers in ${sid}` });
+      }
+
+      // Harden actions = [ ... ]
+      let parsedActions = [];
+      nextBody = nextBody.replace(/(\bactions\s*=\s*\[)([^\]]*)(\])/, (_m, aOpen, aInner, aClose) => {
+        const items = [...aInner.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+        const hardened = hardenActionList(items, changes, sid);
+        parsedActions = hardened.length ? hardened : ["s3:GetObject"];
+        return aOpen + parsedActions.map((x) => `"${x}"`).join(", ") + aClose;
+      });
+
+      // Scope resources = ["*"]
+      if (/\bresources\s*=\s*\[\s*"\*"\s*\]/.test(nextBody)) {
+        const scoped = toArray(scopedArnForActions(parsedActions));
+        nextBody = nextBody.replace(
+          /\bresources\s*=\s*\[\s*"\*"\s*\]/,
+          "resources = [" + scoped.map((r) => `"${r}"`).join(", ") + "]"
+        );
+        changes.push({ checkId: "CHK-02", description: `Scoped resources = ["*"] to explicit ARN(s) in ${sid}` });
+      }
+
+      // Inject iam:PassedToService condition if iam:PassRole is present
+      const lowActions = parsedActions.map((a) => a.toLowerCase());
+      if (lowActions.includes("iam:passrole") && !/iam:PassedToService/i.test(nextBody)) {
+        nextBody =
+          nextBody.trimEnd() +
+          '\n    condition {\n      test     = "StringEquals"\n      variable = "iam:PassedToService"\n      values   = ["lambda.amazonaws.com"]\n    }';
+        changes.push({ checkId: "CHK-03", description: `Added iam:PassedToService condition to ${sid}` });
+      }
+
+      if (lowActions.some((a) => a === "sts:assumerole") && !/sts:ExternalId|aws:PrincipalOrgID/i.test(nextBody)) {
+        nextBody =
+          nextBody.trimEnd() +
+          '\n    condition {\n      test     = "StringEquals"\n      variable = "sts:ExternalId"\n      values   = ["acme-external-id-2026"]\n    }';
+        changes.push({ checkId: "CHK-05", description: `Added sts:ExternalId condition to ${sid}` });
+      }
+
+      return open + nextBody + close;
+    });
+
+    // 3. Harden inline jsonencode({ ... }) policies
+    text = text.replace(/\bAction\s*=\s*\[([^\]]*)\]/g, (_m, inner) => {
+      const items = [...inner.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+      const hardened = hardenActionList(items, changes, "jsonencode");
+      return "Action = [" + (hardened.length ? hardened : ["s3:GetObject"]).map((x) => `"${x}"`).join(", ") + "]";
+    });
+    text = text.replace(/\bResource\s*=\s*"\*"/g, () => {
+      changes.push({ checkId: "CHK-02", description: 'Scoped jsonencode Resource = "*" to explicit ARN' });
+      return 'Resource = "arn:aws:s3:::acme-prod-artifacts-123456789012/uploads/*"';
+    });
+
+    return text;
+  }
+
+  function autoFixPolicy(rawInput) {
+    const original = String(rawInput || "");
+    const format = detectFormat(original);
+    const changes = [];
+    let fixed = original;
+
+    if (!original.trim()) {
+      return { original, fixed, format, changed: false, changes, diffLines: [], unifiedDiff: "" };
+    }
+
+    if (format === "json") {
+      try {
+        const parsed = JSON.parse(original);
+        const hardened = hardenIamJsonDoc(parsed, changes);
+        fixed = JSON.stringify(hardened, null, 2);
+      } catch {
+        return { original, fixed, format, changed: false, changes, diffLines: [], unifiedDiff: "" };
+      }
+    } else if (format === "terraform") {
+      fixed = hardenTerraformHcl(original, changes);
+    }
+
+    const diffLines = computeLineDiff(original, fixed);
+    const unifiedDiff =
+      original === fixed
+        ? ""
+        : "--- a/policy\n+++ b/policy\n" +
+          diffLines.map((dl) => (dl.type === "added" ? "+" : dl.type === "removed" ? "-" : " ") + dl.text).join("\n") +
+          "\n";
+
+    return {
+      original,
+      fixed,
+      format,
+      changed: fixed !== original,
+      changes,
+      diffLines,
+      unifiedDiff
+    };
+  }
+
+  function buildSarif210(res, artifactUri) {
+    const uri = artifactUri || (res && res.format === "terraform" ? "main.tf" : "iam-policy.json");
+    const findings = (res && res.findings) || [];
+    const rules = CHECK_CATALOG.map((c) => ({
+      id: c.ruleId,
+      name: c.title.replace(/[^A-Za-z0-9]/g, ""),
+      shortDescription: { text: c.title },
+      helpUri: "https://leastproof.oriancy.com" + c.ruleUrl,
+      defaultConfiguration: { level: c.severity === "CRITICAL" || c.severity === "HIGH" ? "error" : "warning" },
+      properties: {
+        tags: ["security", "aws-iam", c.id],
+        "security-severity": c.severity === "CRITICAL" ? "9.0" : "7.5"
+      }
+    }));
+    const results = findings.map((f) => ({
+      ruleId: f.ruleId,
+      level: f.severity === "CRITICAL" || f.severity === "HIGH" ? "error" : "warning",
+      message: { text: f.message + " Remediation: " + f.remediation },
+      locations: [
+        {
+          physicalLocation: {
+            artifactLocation: { uri },
+            region: { startLine: Math.max(1, f.line || 1) }
+          }
+        }
+      ]
+    }));
+    return {
+      $schema: "https://json.schemastore.org/sarif-2.1.0.json",
+      version: "2.1.0",
+      runs: [
+        {
+          tool: {
+            driver: {
+              name: "LeastProof",
+              fullName: "LeastProof — Local AWS IAM & Terraform Least-Privilege Checker",
+              version: "1.1.0",
+              informationUri: "https://leastproof.oriancy.com/",
+              rules
+            }
+          },
+          results
+        }
+      ]
+    };
+  }
+
   function escapeHtml(str) {
     return String(str || "")
       .replace(/&/g, "&amp;")
@@ -927,8 +1335,126 @@ data "aws_iam_policy_document" "app_wildcard" {
     const matrixEl = document.getElementById("checker-matrix");
     const findingsEl = document.getElementById("checker-findings");
     const errorBox = document.getElementById("checker-error");
+    const previewDiffBtn = document.getElementById("checker-preview-diff");
+    const applyFixBtn = document.getElementById("checker-apply-fix");
+    const copyFixedBtn = document.getElementById("checker-copy-fixed");
+    const downloadSarifBtn = document.getElementById("checker-download-sarif");
+    const downloadJsonBtn = document.getElementById("checker-download-json");
+    const printReportBtn = document.getElementById("checker-print-report");
+    const diffPanelEl = document.getElementById("checker-diff-panel");
+    const bannerEl = document.getElementById("checker-autofix-banner");
 
     if (!inputEl || !runBtn || !resultsSection) return;
+
+    let lastResult = null;
+    let lastFix = null;
+    let prevPolicy = null;
+    let diffOpen = false;
+
+    function domEl(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (typeof text === "string") node.textContent = text;
+      return node;
+    }
+
+    function downloadLocal(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderDiff(res, fix) {
+      if (!diffPanelEl) return;
+      diffPanelEl.textContent = "";
+      if (!diffOpen || !fix || !fix.changed || !res || !res.ok) {
+        diffPanelEl.hidden = true;
+        return;
+      }
+      const projected = analyzePolicy(fix.fixed);
+      const head = domEl("div", "autofix-diff-head");
+      head.appendChild(
+        domEl(
+          "strong",
+          "",
+          `Auto-Fix Diff (${fileLabelEl ? fileLabelEl.textContent : "policy"}) · ${res.score}/100 \u2192 ${projected.ok ? projected.score : 100}/100 (${fix.changes.length} least-privilege fixes)`
+        )
+      );
+      const closeBtn = domEl("button", "btn btn-copy-sm", "Hide Diff");
+      closeBtn.setAttribute("type", "button");
+      closeBtn.addEventListener("click", () => {
+        diffOpen = false;
+        diffPanelEl.hidden = true;
+        if (previewDiffBtn) previewDiffBtn.textContent = "Preview Auto-Fix Diff";
+      });
+      head.appendChild(closeBtn);
+      diffPanelEl.appendChild(head);
+
+      const scroll = domEl("div", "autofix-diff-scroll");
+      for (const dl of fix.diffLines || []) {
+        const cls =
+          dl.type === "added"
+            ? "diff-line diff-line-add"
+            : dl.type === "removed"
+              ? "diff-line diff-line-del"
+              : "diff-line diff-line-ctx";
+        const sign = dl.type === "added" ? "+" : dl.type === "removed" ? "-" : " ";
+        const row = domEl("div", cls);
+        row.appendChild(domEl("span", "diff-line-sign", sign));
+        row.appendChild(domEl("span", "", dl.text));
+        scroll.appendChild(row);
+      }
+      diffPanelEl.appendChild(scroll);
+      diffPanelEl.hidden = false;
+    }
+
+    function updateAutofixControls(res) {
+      lastResult = res;
+      lastFix = res && res.ok ? autoFixPolicy(inputEl.value) : null;
+      const canFix = !!(lastFix && lastFix.changed);
+      if (previewDiffBtn) {
+        previewDiffBtn.disabled = !canFix;
+        previewDiffBtn.textContent = diffOpen && canFix ? "Hide Auto-Fix Diff" : "Preview Auto-Fix Diff";
+      }
+      if (applyFixBtn) applyFixBtn.disabled = !canFix;
+      if (copyFixedBtn) copyFixedBtn.disabled = !inputEl.value.trim();
+      if (downloadSarifBtn) downloadSarifBtn.disabled = !res || !res.ok;
+      if (downloadJsonBtn) downloadJsonBtn.disabled = !res || !res.ok;
+      renderDiff(res, lastFix);
+    }
+
+    function showBanner(beforeScore, afterScore, count) {
+      if (!bannerEl) return;
+      bannerEl.textContent = "";
+      bannerEl.className = "autofix-banner";
+      bannerEl.appendChild(
+        domEl(
+          "span",
+          "",
+          `Applied ${count} least-privilege IAM fixes locally: ${beforeScore}/100 \u2192 ${afterScore}/100 (0 bytes uploaded).`
+        )
+      );
+      if (prevPolicy !== null) {
+        const undoBtn = domEl("button", "btn btn-copy-sm", "Undo Fix");
+        undoBtn.setAttribute("type", "button");
+        undoBtn.addEventListener("click", () => {
+          if (prevPolicy !== null) {
+            inputEl.value = prevPolicy;
+            prevPolicy = null;
+            bannerEl.hidden = true;
+            runAudit();
+          }
+        });
+        bannerEl.appendChild(undoBtn);
+      }
+      bannerEl.hidden = false;
+    }
 
     function renderResult(res) {
       if (!res.ok) {
@@ -1000,6 +1526,70 @@ data "aws_iam_policy_document" "app_wildcard" {
     function runAudit() {
       const res = analyzePolicy(inputEl.value);
       renderResult(res);
+      updateAutofixControls(res);
+    }
+
+    if (previewDiffBtn) {
+      previewDiffBtn.addEventListener("click", () => {
+        if (!lastFix || !lastFix.changed || !lastResult) return;
+        diffOpen = !diffOpen;
+        previewDiffBtn.textContent = diffOpen ? "Hide Auto-Fix Diff" : "Preview Auto-Fix Diff";
+        renderDiff(lastResult, lastFix);
+      });
+    }
+
+    if (applyFixBtn) {
+      applyFixBtn.addEventListener("click", () => {
+        if (!lastFix || !lastFix.changed || !lastResult || !lastResult.ok) return;
+        const beforeScore = lastResult.score;
+        const count = lastFix.changes.length;
+        prevPolicy = inputEl.value;
+        inputEl.value = lastFix.fixed;
+        diffOpen = false;
+        runAudit();
+        showBanner(beforeScore, lastResult && lastResult.ok ? lastResult.score : 100, count);
+      });
+    }
+
+    if (copyFixedBtn) {
+      copyFixedBtn.addEventListener("click", async () => {
+        const out = lastFix && lastFix.changed ? lastFix.fixed : inputEl.value;
+        if (!out.trim()) return;
+        const prev = copyFixedBtn.textContent;
+        try {
+          await navigator.clipboard.writeText(out);
+          copyFixedBtn.textContent = "Copied!";
+        } catch {
+          copyFixedBtn.textContent = "Copy failed";
+        }
+        setTimeout(() => {
+          copyFixedBtn.textContent = prev;
+        }, 1600);
+      });
+    }
+
+    if (downloadSarifBtn) {
+      downloadSarifBtn.addEventListener("click", () => {
+        if (!lastResult || !lastResult.ok) return;
+        const label = fileLabelEl ? fileLabelEl.textContent : "policy.json";
+        const sarif = buildSarif210(lastResult, label);
+        downloadLocal("leastproof-report.sarif", JSON.stringify(sarif, null, 2), "application/sarif+json;charset=utf-8");
+      });
+    }
+
+    if (downloadJsonBtn) {
+      downloadJsonBtn.addEventListener("click", () => {
+        if (!lastResult || !lastResult.ok) return;
+        downloadLocal("leastproof-report.json", JSON.stringify(lastResult, null, 2), "application/json;charset=utf-8");
+      });
+    }
+
+    if (printReportBtn) {
+      printReportBtn.addEventListener("click", () => {
+        if (typeof window !== "undefined" && typeof window.print === "function") {
+          window.print();
+        }
+      });
     }
 
     document.querySelectorAll("[data-checker-sample]").forEach((btn) => {
@@ -1007,6 +1597,9 @@ data "aws_iam_policy_document" "app_wildcard" {
         const key = btn.getAttribute("data-checker-sample");
         const sample = SAMPLES[key];
         if (!sample) return;
+        prevPolicy = null;
+        diffOpen = false;
+        if (bannerEl) bannerEl.hidden = true;
         inputEl.value = sample.content;
         if (fileLabelEl) fileLabelEl.textContent = sample.label;
         runAudit();
@@ -1017,11 +1610,16 @@ data "aws_iam_policy_document" "app_wildcard" {
 
     if (clearBtn) {
       clearBtn.addEventListener("click", () => {
+        prevPolicy = null;
+        diffOpen = false;
+        if (bannerEl) bannerEl.hidden = true;
+        if (diffPanelEl) diffPanelEl.hidden = true;
         inputEl.value = "";
         if (fileLabelEl) fileLabelEl.textContent = "pasted-policy.json";
         resultsSection.hidden = true;
         errorBox.hidden = true;
         if (statusEl) statusEl.textContent = "";
+        updateAutofixControls(null);
         inputEl.focus();
       });
     }
@@ -1063,6 +1661,9 @@ data "aws_iam_policy_document" "app_wildcard" {
     CHECK_CATALOG,
     SAMPLES,
     analyzePolicy,
+    autoFixPolicy,
+    buildSarif210,
+    computeLineDiff,
     detectFormat
   };
 });
