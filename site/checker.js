@@ -977,7 +977,10 @@ data "aws_iam_policy_document" "app_wildcard" {
       if (low === "*" || low === "*:*") {
         pushUnique("s3:GetObject");
         pushUnique("s3:PutObject");
-        changes.push({ checkId: "CHK-01", description: `Replaced full admin wildcard '${s}' in ${sid}` });
+        changes.push({
+          checkId: "CHK-01",
+          description: `Replaced full admin wildcard '${s}' in ${sid} with example scoped S3 actions (replace with your required actions and bucket ARN)`,
+        });
         continue;
       }
       if (ESCALATION_ACTIONS.has(low)) {
@@ -1044,6 +1047,7 @@ data "aws_iam_policy_document" "app_wildcard" {
       if (!stmt || typeof stmt !== "object") continue;
       if (String(stmt.Effect || "Allow").toLowerCase() === "deny") continue;
       const sid = stmt.Sid || `Statement[${idx}]`;
+      const stmtChangesStart = changes.length;
 
       // CHK-08: Convert Allow + NotAction / NotResource to explicit allowlist
       if (stmt.NotAction !== undefined || stmt.NotResource !== undefined) {
@@ -1052,7 +1056,10 @@ data "aws_iam_policy_document" "app_wildcard" {
         if (!stmt.Action) stmt.Action = ["s3:GetObject"];
         stmt.Resource = "arn:aws:s3:::acme-prod-artifacts-123456789012/exports/*";
         mergeCondition(stmt, "Bool", "aws:SecureTransport", "true");
-        changes.push({ checkId: "CHK-08", description: `Converted Allow + NotAction/NotResource bypass in ${sid}` });
+        changes.push({
+          checkId: "CHK-08",
+          description: `Converted Allow + NotAction/NotResource bypass in ${sid} using example ARN acme-prod-artifacts-123456789012 (replace with your bucket ARN)`,
+        });
       }
 
       // CHK-09: Lock down Principal: "*" or { AWS: "*" }
@@ -1063,7 +1070,10 @@ data "aws_iam_policy_document" "app_wildcard" {
       if (stmt.Principal !== undefined && hasPublicPrincipal(stmt.Principal) && !hasOrgGuard) {
         stmt.Principal = { AWS: "arn:aws:iam::123456789012:role/trusted-caller" };
         mergeCondition(stmt, "StringEquals", "aws:PrincipalOrgID", "o-exampleorgid");
-        changes.push({ checkId: "CHK-09", description: `Restricted public Principal "*" to explicit role ARN + aws:PrincipalOrgID in ${sid}` });
+        changes.push({
+          checkId: "CHK-09",
+          description: `Restricted public Principal "*" to example role ARN + aws:PrincipalOrgID in ${sid} (replace with your role ARN & org ID)`,
+        });
       }
 
       // Harden actions (CHK-01, CHK-04, CHK-06, CHK-07, CHK-10)
@@ -1118,13 +1128,23 @@ data "aws_iam_policy_document" "app_wildcard" {
             a.startsWith("s3:")
         );
         if (needsScoped) {
-          stmt.Resource = scopedArnForActions(actionsArr);
-          changes.push({ checkId: "CHK-02", description: `Scoped Resource "*" to explicit ARN(s) in ${sid}` });
+          const scoped = scopedArnForActions(actionsArr);
+          stmt.Resource = scoped;
+          const arnNote = toArray(scoped).some((r) => r.includes("acme-prod-artifacts-123456789012"))
+            ? "example bucket ARN acme-prod-artifacts-123456789012 (replace with your bucket ARN)"
+            : "example placeholder ARN(s) (replace with your resource ARN)";
+          changes.push({ checkId: "CHK-02", description: `Scoped Resource "*" to ${arnNote} in ${sid}` });
         }
       }
 
-      if (actionsLow.some((a) => a.startsWith("s3:")) && !flattenConditionKeys(stmt.Condition).includes("aws:securetransport")) {
+      // Only add aws:SecureTransport TLS guard when this statement actually had a finding remediated (never mutate a clean 100/100 policy silently).
+      if (
+        changes.length > stmtChangesStart &&
+        actionsLow.some((a) => a.startsWith("s3:")) &&
+        !flattenConditionKeys(stmt.Condition).includes("aws:securetransport")
+      ) {
         mergeCondition(stmt, "Bool", "aws:SecureTransport", "true");
+        changes.push({ checkId: "CHK-06", description: `Enforced aws:SecureTransport=true TLS condition on hardened S3 statement ${sid}` });
       }
     }
 
@@ -1162,7 +1182,10 @@ data "aws_iam_policy_document" "app_wildcard" {
       }
       if (/\bnot_resources\s*=/.test(nextBody)) {
         nextBody = nextBody.replace(/\bnot_resources\s*=\s*\[[^\]]*\]/, 'resources = ["arn:aws:s3:::acme-prod-artifacts-123456789012/*"]');
-        changes.push({ checkId: "CHK-08", description: `Converted not_resources to explicit resources in ${sid}` });
+        changes.push({
+          checkId: "CHK-08",
+          description: `Converted not_resources to example bucket ARN acme-prod-artifacts-123456789012 in ${sid} (replace with your bucket ARN)`,
+        });
       }
 
       // Restrict principals identifiers = ["*"]
@@ -1190,7 +1213,10 @@ data "aws_iam_policy_document" "app_wildcard" {
           /\bresources\s*=\s*\[\s*"\*"\s*\]/,
           "resources = [" + scoped.map((r) => `"${r}"`).join(", ") + "]"
         );
-        changes.push({ checkId: "CHK-02", description: `Scoped resources = ["*"] to explicit ARN(s) in ${sid}` });
+        const arnNote = scoped.some((r) => r.includes("acme-prod-artifacts-123456789012"))
+          ? "example bucket ARN acme-prod-artifacts-123456789012 (replace with your bucket ARN)"
+          : "example placeholder ARN(s) (replace with your resource ARN)";
+        changes.push({ checkId: "CHK-02", description: `Scoped resources = ["*"] to ${arnNote} in ${sid}` });
       }
 
       // Inject iam:PassedToService condition if iam:PassRole is present
@@ -1219,7 +1245,10 @@ data "aws_iam_policy_document" "app_wildcard" {
       return "Action = [" + (hardened.length ? hardened : ["s3:GetObject"]).map((x) => `"${x}"`).join(", ") + "]";
     });
     text = text.replace(/\bResource\s*=\s*"\*"/g, () => {
-      changes.push({ checkId: "CHK-02", description: 'Scoped jsonencode Resource = "*" to explicit ARN' });
+      changes.push({
+        checkId: "CHK-02",
+        description: 'Scoped jsonencode Resource = "*" to example bucket ARN acme-prod-artifacts-123456789012 (replace with your bucket ARN)',
+      });
       return 'Resource = "arn:aws:s3:::acme-prod-artifacts-123456789012/uploads/*"';
     });
 
@@ -1236,16 +1265,22 @@ data "aws_iam_policy_document" "app_wildcard" {
       return { original, fixed, format, changed: false, changes, diffLines: [], unifiedDiff: "" };
     }
 
+    const currentAudit = analyzePolicy(original);
+    if (currentAudit.ok && currentAudit.score === 100 && currentAudit.findings.length === 0) {
+      return { original, fixed: original, format, changed: false, changes: [], diffLines: [], unifiedDiff: "" };
+    }
+
     if (format === "json") {
       try {
         const parsed = JSON.parse(original);
         const hardened = hardenIamJsonDoc(parsed, changes);
-        fixed = JSON.stringify(hardened, null, 2);
+        fixed = changes.length > 0 ? JSON.stringify(hardened, null, 2) : original;
       } catch {
         return { original, fixed, format, changed: false, changes, diffLines: [], unifiedDiff: "" };
       }
     } else if (format === "terraform") {
       fixed = hardenTerraformHcl(original, changes);
+      if (changes.length === 0) fixed = original;
     }
 
     const diffLines = computeLineDiff(original, fixed);
@@ -1456,6 +1491,13 @@ data "aws_iam_policy_document" "app_wildcard" {
       bannerEl.hidden = false;
     }
 
+    function makeEl(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
     function renderResult(res) {
       if (!res.ok) {
         errorBox.hidden = false;
@@ -1471,52 +1513,80 @@ data "aws_iam_policy_document" "app_wildcard" {
       const scoreClass =
         res.score === 100 ? "score-pass" : res.score >= 70 ? "score-harden" : res.score >= 40 ? "score-high" : "score-crit";
 
-      summaryEl.innerHTML =
-        `<div class="metric-box"><div class="metric-label">Least-Privilege Score</div><div class="metric-value ${scoreClass}">${res.score} / 100</div></div>` +
-        `<div class="metric-box"><div class="metric-label">Posture</div><div class="metric-value">${escapeHtml(res.grade)}</div></div>` +
-        `<div class="metric-box"><div class="metric-label">Findings</div><div class="metric-value">${res.findings.length} <span class="metric-sub">(${res.criticalCount} crit · ${res.highCount} high)</span></div></div>` +
-        `<div class="metric-box"><div class="metric-label">Checks Passed</div><div class="metric-value">${res.passedChecks} / ${res.totalChecks}</div></div>`;
+      const summaryFrag = document.createDocumentFragment();
+      const boxScore = makeEl("div", "metric-box");
+      boxScore.append(makeEl("div", "metric-label", "Least-Privilege Score"), makeEl("div", `metric-value ${scoreClass}`, `${res.score} / 100`));
+      const boxPosture = makeEl("div", "metric-box");
+      boxPosture.append(makeEl("div", "metric-label", "Posture"), makeEl("div", "metric-value", res.grade));
+      const boxFindings = makeEl("div", "metric-box");
+      const valFindings = makeEl("div", "metric-value");
+      valFindings.append(
+        `${res.findings.length} `,
+        makeEl("span", "metric-sub", `(${res.criticalCount} crit · ${res.highCount} high)`),
+      );
+      boxFindings.append(makeEl("div", "metric-label", "Findings"), valFindings);
+      const boxChecks = makeEl("div", "metric-box");
+      boxChecks.append(makeEl("div", "metric-label", "Checks Passed"), makeEl("div", "metric-value", `${res.passedChecks} / ${res.totalChecks}`));
+      summaryFrag.append(boxScore, boxPosture, boxFindings, boxChecks);
+      summaryEl.replaceChildren(summaryFrag);
 
-      matrixEl.innerHTML = res.checks
-        .map((c) => {
-          const badgeCls = c.status === "PASS" ? "sev-PASS" : `sev-${c.severity}`;
-          const label = c.status === "PASS" ? "PASS" : `${c.count} FAIL`;
-          return (
-            `<div class="check-pill-row">` +
-            `<span class="sev-badge ${badgeCls}">${escapeHtml(label)}</span>` +
-            `<span class="check-pill-id">${escapeHtml(c.ruleId)}</span>` +
-            `<span class="check-pill-title">${escapeHtml(c.title)}</span>` +
-            `</div>`
-          );
-        })
-        .join("");
-
-      if (res.findings.length === 0) {
-        findingsEl.innerHTML =
-          `<div class="finding-item" style="border-left-color:var(--green)">` +
-          `<div class="finding-head"><span class="sev-badge sev-PASS">PASS · 100/100</span><span class="finding-rule">0 Critical or High IAM Escalation Risks Detected</span></div>` +
-          `<p class="finding-msg">All ${res.totalChecks} IAM wildcard and privilege-escalation checks passed across ${res.statementsAnalyzed} statement(s). Run <code>npx leastproof@1.1.0 audit .</code> locally to validate all 36 IAM + Terraform rules in CI.</p>` +
-          `</div>`;
-      } else {
-        findingsEl.innerHTML = res.findings
-          .map((f) => {
-            return (
-              `<article class="finding-item sev-border-${escapeHtml(f.severity)}">` +
-              `<div class="finding-head">` +
-              `<span class="sev-badge sev-${escapeHtml(f.severity)}">${escapeHtml(f.severity)}</span>` +
-              `<a class="finding-rule" href="${escapeHtml(f.ruleUrl)}">${escapeHtml(f.ruleId)}</a>` +
-              `<span class="finding-loc">Line ${f.line} · ${escapeHtml(f.sid)} · ${escapeHtml(f.source)}</span>` +
-              `</div>` +
-              `<p class="finding-msg"><strong>${escapeHtml(f.title)}:</strong> ${escapeHtml(f.message)}</p>` +
-              (f.excerpt ? `<pre class="code-block checker-excerpt">Line ${f.line}: ${escapeHtml(f.excerpt)}</pre>` : "") +
-              `<p class="finding-fix"><strong>Least-privilege remediation:</strong> ${escapeHtml(f.remediation)}</p>` +
-              `<pre class="code-block checker-fix">${escapeHtml(f.fixSnippet)}</pre>` +
-              `<div class="tag-row"><span class="tag">${escapeHtml(f.checkId)}</span><span class="tag">${escapeHtml(f.cis)}</span></div>` +
-              `</article>`
-            );
-          })
-          .join("");
+      const matrixFrag = document.createDocumentFragment();
+      for (const c of res.checks) {
+        const badgeCls = c.status === "PASS" ? "sev-PASS" : `sev-${c.severity}`;
+        const label = c.status === "PASS" ? "PASS" : `${c.count} FAIL`;
+        const row = makeEl("div", "check-pill-row");
+        row.append(
+          makeEl("span", `sev-badge ${badgeCls}`, label),
+          makeEl("span", "check-pill-id", c.ruleId),
+          makeEl("span", "check-pill-title", c.title),
+        );
+        matrixFrag.append(row);
       }
+      matrixEl.replaceChildren(matrixFrag);
+
+      const findingsFrag = document.createDocumentFragment();
+      if (res.findings.length === 0) {
+        const passItem = makeEl("div", "finding-item");
+        passItem.style.borderLeftColor = "var(--green)";
+        const passHead = makeEl("div", "finding-head");
+        passHead.append(
+          makeEl("span", "sev-badge sev-PASS", "PASS · 100/100"),
+          makeEl("span", "finding-rule", "0 Critical or High IAM Escalation Risks Detected"),
+        );
+        const passMsg = makeEl("p", "finding-msg");
+        passMsg.append(
+          `All ${res.totalChecks} IAM wildcard and privilege-escalation checks passed across ${res.statementsAnalyzed} statement(s). Run `,
+          makeEl("code", "", "npx leastproof@1.1.0 audit ."),
+          " locally to validate all 36 IAM + Terraform rules in CI.",
+        );
+        passItem.append(passHead, passMsg);
+        findingsFrag.append(passItem);
+      } else {
+        for (const f of res.findings) {
+          const item = makeEl("article", `finding-item sev-border-${f.severity}`);
+          const head = makeEl("div", "finding-head");
+          const ruleLink = makeEl("a", "finding-rule", f.ruleId);
+          ruleLink.href = f.ruleUrl;
+          head.append(
+            makeEl("span", `sev-badge sev-${f.severity}`, f.severity),
+            ruleLink,
+            makeEl("span", "finding-loc", `Line ${f.line} · ${f.sid} · ${f.source}`),
+          );
+          const msgP = makeEl("p", "finding-msg");
+          msgP.append(makeEl("strong", "", `${f.title}:`), ` ${f.message}`);
+          item.append(head, msgP);
+          if (f.excerpt) {
+            item.append(makeEl("pre", "code-block checker-excerpt", `Line ${f.line}: ${f.excerpt}`));
+          }
+          const fixP = makeEl("p", "finding-fix");
+          fixP.append(makeEl("strong", "", "Least-privilege remediation:"), ` ${f.remediation}`);
+          const tagRow = makeEl("div", "tag-row");
+          tagRow.append(makeEl("span", "tag", f.checkId), makeEl("span", "tag", f.cis));
+          item.append(fixP, makeEl("pre", "code-block checker-fix", f.fixSnippet), tagRow);
+          findingsFrag.append(item);
+        }
+      }
+      findingsEl.replaceChildren(findingsFrag);
 
       if (statusEl) {
         statusEl.textContent = `Scanned ${res.statementsAnalyzed} statement(s) (${res.format.toUpperCase()}) strictly in browser memory — 0 bytes sent.`;

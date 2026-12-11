@@ -205,5 +205,40 @@ describe("LeastProof /checker.html 100% Client-Side IAM Wildcard & Privilege Esc
     ]) {
       assert.ok(html.includes(token), `LeastProof checker.html missing ${token}`);
     }
+
+    const checkerJs = fs.readFileSync(path.join(SITE_DIR, "checker.js"), "utf8");
+    assert.equal(checkerJs.includes("innerHTML"), false, "LeastProof checker.js must never use innerHTML");
+  });
+
+  it("autoFixPolicy never silently mutates a 100/100 S3 policy and explicitly labels example placeholder ARNs", () => {
+    const cleanS3NoTls = JSON.stringify(
+      {
+        Version: "2012-10-17",
+        Statement: [
+          {
+            Sid: "ScopedRead",
+            Effect: "Allow",
+            Action: ["s3:GetObject"],
+            Resource: "arn:aws:s3:::my-real-bucket/reports/*",
+          },
+        ],
+      },
+      null,
+      2,
+    );
+    const cleanAudit = checker.analyzePolicy(cleanS3NoTls);
+    assert.equal(cleanAudit.score, 100);
+    assert.equal(cleanAudit.findings.length, 0);
+
+    const noOp = checker.autoFixPolicy(cleanS3NoTls);
+    assert.equal(noOp.changed, false);
+    assert.deepEqual(noOp.changes, []);
+    assert.equal(noOp.fixed, cleanS3NoTls);
+
+    const wildcardFix = checker.autoFixPolicy(checker.SAMPLES["iam-json"].content);
+    assert.ok(
+      wildcardFix.changes.some((c) => /replace with your/i.test(c.description)),
+      "Auto-fix change descriptions must explicitly mark example ARNs as placeholders to replace",
+    );
   });
 });
