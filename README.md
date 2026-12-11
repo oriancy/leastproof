@@ -3,7 +3,7 @@
 [![CI](https://github.com/oriancy/leastproof/actions/workflows/ci.yml/badge.svg)](https://github.com/oriancy/leastproof/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/leastproof.svg)](https://www.npmjs.com/package/leastproof)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1e3a5f.svg)](LICENSE)
-[![Release: v1.1.0](https://img.shields.io/badge/Release-v1.1.0-1e3a5f.svg)](https://github.com/oriancy/leastproof/releases/tag/v1.1.0)
+[![Release: v1.1.2](https://img.shields.io/badge/Release-v1.1.2-1e3a5f.svg)](https://github.com/oriancy/leastproof/releases/tag/v1.1.2)
 [![Rules: 36 IAM+TF](https://img.shields.io/badge/Rules-36%20IAM%20%2B%20Terraform-0f172a.svg)](https://leastproof.oriancy.com/rules.html)
 [![Zero Telemetry](https://img.shields.io/badge/Egress-0%20bytes-brightgreen.svg)](https://leastproof.oriancy.com/#scanner)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-1f6f50.svg)](package.json)
@@ -75,7 +75,7 @@ Or enable shift-left scanning via `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/oriancy/leastproof
-    rev: v1.1.0
+    rev: v1.1.2
     hooks:
       - id: leastproof
 ```
