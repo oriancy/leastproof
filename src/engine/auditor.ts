@@ -5,7 +5,7 @@ import type { AuditFileInput, AuditReport, Finding } from "../types";
 import { parseHclBlocks } from "./hclParser";
 import { generateRemediationPatches } from "./patcher";
 
-export const LEASTPROOF_VERSION = "1.1.0";
+export const LEASTPROOF_VERSION = "1.1.1";
 
 const SEVERITY_WEIGHT: Record<Finding["severity"], number> = {
   CRITICAL: 20,

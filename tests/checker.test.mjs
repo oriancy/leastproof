@@ -130,7 +130,7 @@ describe("LeastProof /checker.html 100% Client-Side IAM Wildcard & Privilege Esc
     assert.ok(html.includes("Load over-privileged AWS IAM JSON"));
     assert.ok(html.includes("Load wildcard Terraform HCL"));
     assert.ok(html.includes("Load least-privilege policy"));
-    assert.ok(html.includes("npx leastproof@1.1.0"));
+    assert.ok(html.includes("npx leastproof@1.1.1"));
     assert.ok(html.includes("uses: oriancy/leastproof@v1"));
     assert.ok(html.includes('href="/go/pro"'));
     assert.ok(html.includes('href="/go/team"'));

@@ -101,7 +101,7 @@
           "name": "Does LeastProof require terraform init, terraform plan, or Python runtimes?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. LeastProof is a single zero-dependency Node.js CLI (npx leastproof@1.1.0) that parses HCL (*.tf) and IAM JSON directly on disk without initializing remote Terraform state or downloading providers."
+            "text": "No. LeastProof is a single zero-dependency Node.js CLI (npx leastproof@1.1.1) that parses HCL (*.tf) and IAM JSON directly on disk without initializing remote Terraform state or downloading providers."
           }
         },
         {
@@ -156,12 +156,12 @@
       <h1>How to Audit Terraform IAM Wildcards Locally (Zero Plan, Zero Uploads)</h1>
 
       <div class="answer-capsule">
-        <strong>Direct answer:</strong> Heavy Python IaC scanners take minutes to boot and still miss IAM privilege-escalation chains buried inside Terraform <code>jsonencode()</code> blocks. Run <code>npx leastproof@1.1.0 audit ./terraform --fail-on high</code> locally to catch <code>Action: "*"</code> (<code>IAM001</code>), service wildcards like <code>s3:*</code>/<code>iam:*</code> (<code>IAM002</code>), <code>AdministratorAccess</code> attachments (<code>IAM009</code>), and 18 AWS Terraform checks (<code>TF001</code>–<code>TF018</code>) in under 1 second with zero state access.
+        <strong>Direct answer:</strong> Heavy Python IaC scanners take minutes to boot and still miss IAM privilege-escalation chains buried inside Terraform <code>jsonencode()</code> blocks. Run <code>npx leastproof@1.1.1 audit ./terraform --fail-on high</code> locally to catch <code>Action: "*"</code> (<code>IAM001</code>), service wildcards like <code>s3:*</code>/<code>iam:*</code> (<code>IAM002</code>), <code>AdministratorAccess</code> attachments (<code>IAM009</code>), and 18 AWS Terraform checks (<code>TF001</code>–<code>TF018</code>) in under 1 second with zero state access.
       </div>
 
       <div class="meta-grid">
         <div class="meta-box"><span class="meta-label">Scan Speed</span><span class="meta-val">&lt; 1s (0 Python / 0 tf init)</span></div>
-        <div class="meta-box"><span class="meta-label">CLI Command</span><span class="meta-val">npx leastproof@1.1.0 audit</span></div>
+        <div class="meta-box"><span class="meta-label">CLI Command</span><span class="meta-val">npx leastproof@1.1.1 audit</span></div>
         <div class="meta-box"><span class="meta-label">GitHub Action</span><span class="meta-val">oriancy/leastproof@v1</span></div>
         <div class="meta-box"><span class="meta-label">Data Privacy</span><span class="meta-val">0 bytes uploaded</span></div>
       </div>
@@ -216,14 +216,14 @@ resource "aws_iam_policy" "app_s3" {
 
       <h2>2. Local Workstation &amp; Pre-Commit Audit Commands</h2>
       <pre class="cli-box"><code># 1. Instant local audit of Terraform modules (MIT free tier)
-npx leastproof@1.1.0 audit ./terraform --format text --fail-on high
+npx leastproof@1.1.1 audit ./terraform --format text --fail-on high
 
 # 2. Export a formatted PR comment or Markdown review table (Pro)
-npx leastproof@1.1.0 audit ./terraform --format pr-comment \
+npx leastproof@1.1.1 audit ./terraform --format pr-comment \
   --license "$LEASTPROOF_LICENSE_KEY"
 
 # 3. Generate full SOC 2 CC6.1 / CIS AWS v5 Auditor Pack + MANIFEST.sha256 (Pro)
-npx leastproof@1.1.0 audit ./terraform --out ./tf-auditor-pack \
+npx leastproof@1.1.1 audit ./terraform --out ./tf-auditor-pack \
   --license "$LEASTPROOF_LICENSE_KEY"</code></pre>
 
       <h2>3. GitHub Actions Terraform Wildcard Gate</h2>

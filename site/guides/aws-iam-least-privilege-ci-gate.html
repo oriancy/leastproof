@@ -161,7 +161,7 @@
 
       <div class="meta-grid">
         <div class="meta-box"><span class="meta-label">Rules Coverage</span><span class="meta-val">18 IAM + 18 Terraform (36 total)</span></div>
-        <div class="meta-box"><span class="meta-label">CLI Command</span><span class="meta-val">npx leastproof@1.1.0 audit</span></div>
+        <div class="meta-box"><span class="meta-label">CLI Command</span><span class="meta-val">npx leastproof@1.1.1 audit</span></div>
         <div class="meta-box"><span class="meta-label">GitHub Action</span><span class="meta-val">oriancy/leastproof@v1</span></div>
         <div class="meta-box"><span class="meta-label">AWS Keys Needed</span><span class="meta-val">0 (100% static &amp; offline)</span></div>
       </div>
@@ -208,13 +208,13 @@
 
       <h2>2. Run Locally Before Pushing Infrastructure Changes</h2>
       <pre class="cli-box"><code># 1. Free local audit of IAM JSON policies and Terraform (*.tf) modules
-npx leastproof@1.1.0 audit ./infra --format text --fail-on high
+npx leastproof@1.1.1 audit ./infra --format text --fail-on high
 
 # 2. List all 36 IAM &amp; Terraform rules with SOC 2 / CIS mappings
-npx leastproof@1.1.0 rules
+npx leastproof@1.1.1 rules
 
 # 3. Generate SARIF 2.1.0 + SHA-256 SOC 2 CC6.1 Auditor Pack (Pro)
-npx leastproof@1.1.0 audit ./infra \
+npx leastproof@1.1.1 audit ./infra \
   --format sarif \
   --out ./leastproof-pack \
   --license "$LEASTPROOF_LICENSE_KEY"</code></pre>

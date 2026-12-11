@@ -9,7 +9,7 @@
 
 ## Installation & Quickstart (Zero-Egress)
 
-- **npx (Node.js >= 20, zero runtime deps):** `npx leastproof@1.1.0 audit .`
+- **npx (Node.js >= 20, zero runtime deps):** `npx leastproof@1.1.1 audit .`
 - **Homebrew (macOS / Linux):** `brew install oriancy/tap/leastproof`
 - **GitHub Action (Node 20 native):** `uses: oriancy/leastproof@v1` (pin to full 40-char commit SHA in production)
 - **Browser Scanner (0 bytes uploaded, 0 AWS creds):** https://leastproof.oriancy.com/
@@ -60,7 +60,7 @@ LeastProof is a 100% client-side, zero-telemetry static security auditor and zer
 - TF018 (LOW): Lambda function with plaintext secret-like env vars or missing `kms_key_arn`
 
 ## Pricing (One-Time via Polar.sh, Zero Subscriptions)
-- **Free Browser Auditor & MIT CLI ($0)**: https://leastproof.oriancy.com/ — All 36 rules in-browser and locally (`npx leastproof@1.1.0 audit .`), blast-radius summary, least-privilege patch diff, SHA-256 JSON export.
+- **Free Browser Auditor & MIT CLI ($0)**: https://leastproof.oriancy.com/ — All 36 rules in-browser and locally (`npx leastproof@1.1.1 audit .`), blast-radius summary, least-privilege patch diff, SHA-256 JSON export.
 - **LeastProof Pro — Solo ($49 one-time)**: https://leastproof.oriancy.com/go/pro (Polar checkout: https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ) — Zero-dep Node CLI (`leastproof-cli`), multi-file repo scan, SARIF 2.1.0, SOC 2 CC6.1 / CIS AWS v5.0 / ISO 27001 Auditor Markdown dossier, anti-injection CSV, SHA-256 manifest, 3 machine activations (14-day offline grace).
 - **LeastProof Team ($99 one-time)**: https://leastproof.oriancy.com/go/team (Polar checkout: https://buy.polar.sh/polar_cl_BhABroe9RZfE3dFfmO520Plj3qURLZp6IkR3v1hRPrs) — Everything in Solo + 15 activations + 5 hardened SOC 2 CC6.1 / CIS AWS v5.0 templates (Control Matrix, GitHub OIDC Terraform module, S3/RDS/VPC baseline, Enterprise RFP answers, GitHub Actions PR gate).
 

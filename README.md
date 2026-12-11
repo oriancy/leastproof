@@ -49,7 +49,7 @@ All 36 IAM and Terraform rules, cross-file correlation, the 0-upload browser aud
 
 ```bash
 # Audit AWS IAM JSON & Terraform (*.tf) files locally (0 AWS credentials, 0 uploads)
-npx leastproof@1.1.0 audit .
+npx leastproof@1.1.1 audit .
 
 # Or install globally via Homebrew (macOS / Linux)
 brew install oriancy/tap/leastproof
@@ -84,13 +84,13 @@ repos:
 
 ```bash
 # Activate license key locally (14-day offline grace cache)
-npx leastproof@1.1.0 activate LSTP-XXXX-XXXX-XXXX
+npx leastproof@1.1.1 activate LSTP-XXXX-XXXX-XXXX
 
 # Export SARIF 2.1.0 for GitHub Code Scanning
-npx leastproof@1.1.0 . --format sarif --out leastproof.sarif --fail-on high
+npx leastproof@1.1.1 . --format sarif --out leastproof.sarif --fail-on high
 
 # Export SOC 2 CC6.1 / CIS AWS v5.0 Auditor Pack (Markdown + Safe CSV + SARIF + JSON + MANIFEST.sha256)
-npx leastproof@1.1.0 . --format pack --out ./soc2-cc61-evidence
+npx leastproof@1.1.1 . --format pack --out ./soc2-cc61-evidence
 ```
 
 ---

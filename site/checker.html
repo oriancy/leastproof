@@ -255,7 +255,7 @@
         "Supports AWS IAM JSON policies and Terraform HCL (aws_iam_policy_document, heredoc JSON, jsonencode)",
         "10 deterministic IAM wildcard and privilege-escalation checks with 0-100 least-privilege score",
         "Exact line numbers and copy-paste least-privilege remediation snippets",
-        "CLI and GitHub Action parity via npx leastproof@1.1.0 and oriancy/leastproof@v1"
+        "CLI and GitHub Action parity via npx leastproof@1.1.1 and oriancy/leastproof@v1"
       ],
       "publisher": {
         "@type": "Organization",
@@ -323,7 +323,7 @@
           "name": "How do I automate these IAM checks in CI/CD or across a full Terraform repository?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Run npx leastproof@1.1.0 audit . locally or add uses: oriancy/leastproof@v1 in GitHub Actions to run all 36 IAM and Terraform rules with SARIF 2.1.0 output and zero AWS keys."
+            "text": "Run npx leastproof@1.1.1 audit . locally or add uses: oriancy/leastproof@v1 in GitHub Actions to run all 36 IAM and Terraform rules with SARIF 2.1.0 output and zero AWS keys."
           }
         }
       ]
@@ -459,9 +459,9 @@
             <strong>Zero-Dependency Local CLI (MIT)</strong>
             <button type="button" class="btn btn-copy-sm" data-copy-target="snippet-cli">Copy</button>
           </div>
-          <pre id="snippet-cli" class="code-block">npx leastproof@1.1.0 audit .
+          <pre id="snippet-cli" class="code-block">npx leastproof@1.1.1 audit .
 # SARIF 2.1.0 output for GitHub Code Scanning:
-npx leastproof@1.1.0 audit . --format sarif --out leastproof.sarif</pre>
+npx leastproof@1.1.1 audit . --format sarif --out leastproof.sarif</pre>
         </div>
 
         <div class="ci-panel">
@@ -586,7 +586,7 @@ npx leastproof@1.1.0 audit . --format sarif --out leastproof.sarif</pre>
         </div>
         <div class="faq-item">
           <h3>How do I enforce these checks in CI/CD across a full Terraform repository?</h3>
-          <p>Run <code>npx leastproof@1.1.0 audit .</code> locally or add <code>uses: oriancy/leastproof@v1</code> to GitHub Actions to run all 36 IAM and Terraform rules with SARIF 2.1.0 output and zero AWS keys.</p>
+          <p>Run <code>npx leastproof@1.1.1 audit .</code> locally or add <code>uses: oriancy/leastproof@v1</code> to GitHub Actions to run all 36 IAM and Terraform rules with SARIF 2.1.0 output and zero AWS keys.</p>
         </div>
       </div>
     </section>

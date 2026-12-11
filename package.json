@@ -1,6 +1,6 @@
 {
   "name": "@oriancy/leastproof",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "100% local, zero-telemetry AWS IAM JSON & Terraform (*.tf) least-privilege auditor, privilege-escalation detector, SARIF 2.1.0 & SOC 2 CC6.1 / CIS AWS v5.0 / ISO 27001 evidence kit.",
   "license": "MIT",
   "homepage": "https://leastproof.oriancy.com/",

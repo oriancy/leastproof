@@ -2068,7 +2068,7 @@ ${hunks.join("\n\n")}
 }
 
 // src/engine/auditor.ts
-var LEASTPROOF_VERSION = "1.1.0";
+var LEASTPROOF_VERSION = "1.1.1";
 var SEVERITY_WEIGHT = {
   CRITICAL: 20,
   HIGH: 10,

@@ -1556,7 +1556,7 @@ data "aws_iam_policy_document" "app_wildcard" {
         const passMsg = makeEl("p", "finding-msg");
         passMsg.append(
           `All ${res.totalChecks} IAM wildcard and privilege-escalation checks passed across ${res.statementsAnalyzed} statement(s). Run `,
-          makeEl("code", "", "npx leastproof@1.1.0 audit ."),
+          makeEl("code", "", "npx leastproof@1.1.1 audit ."),
           " locally to validate all 36 IAM + Terraform rules in CI.",
         );
         passItem.append(passHead, passMsg);
